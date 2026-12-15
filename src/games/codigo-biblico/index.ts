@@ -1,0 +1,87 @@
+import type { GameModule } from '@/game-engine/types';
+
+export const codigoBiblicoModule: GameModule = {
+  id: 'codigo-biblico',
+  slug: 'codigo-biblico',
+  name: 'Código Bíblico',
+  shortDescription:
+    'Descifrá códigos, pistas numéricas y respuestas escritas por niveles.',
+  description:
+    'Módulo MVP de lógica y descifrado con estética retro tecnológica, teclado numérico, respuestas escritas y pistas progresivas. Especificación particular y banco de desafíos pendientes de aprobación editorial.',
+  version: '0.1.0',
+  status: 'borrador',
+  engine: 'descifrar_codigos',
+  categories: ['logica_estrategia', 'palabras', 'conocimiento_biblico'],
+  ageGroups: ['adolescentes', 'jovenes', 'adultos', 'familiar'],
+  difficulty: 'intermedia',
+  modalities: [
+    'individual',
+    'multijugador_competitivo',
+    'cooperativo',
+    'proyeccion_celulares',
+    'practica_libre',
+  ],
+  minPlayers: 1,
+  maxPlayers: 100,
+  estimatedMinutes: 15,
+  requiresConnection: true,
+  materials: ['Celular o computadora'],
+  instructions: [
+    'Cada nivel presenta un código cifrado junto con pistas progresivas.',
+    'Ingresá el código numérico o la palabra descifrada antes de agotar el tiempo.',
+    'Usar pistas reduce la bonificación de puntos de la ronda.',
+  ],
+  printableResources: [],
+  audioVisualResources: [],
+  theme: {
+    accentClass: 'from-emerald-600 via-teal-600 to-cyan-500',
+    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-200',
+    mood: 'Retro tecnológico',
+  },
+  coverImage: '/games/codigo-biblico-cover.jpg',
+  configSchema: [
+    {
+      key: 'levels',
+      label: 'Cantidad de niveles',
+      type: 'number',
+      defaultValue: 8,
+      min: 3,
+      max: 20,
+    },
+    {
+      key: 'secondsPerLevel',
+      label: 'Segundos por nivel',
+      type: 'number',
+      defaultValue: 45,
+      min: 20,
+      max: 120,
+    },
+    {
+      key: 'hintsEnabled',
+      label: 'Habilitar pistas progresivas',
+      type: 'boolean',
+      defaultValue: true,
+    },
+  ],
+  scoring: {
+    basePoints: 150,
+    speedBonus: true,
+    streakBonus: false,
+    penaltyEnabled: false,
+    rankedEligible: true,
+  },
+  moderation: {
+    acceptsCommunityContributions: true,
+    requiresBibleReferenceForBiblicalBank: true,
+    allowsPrivateCustomBank: true,
+  },
+  runtime: {
+    supportsProjection: true,
+    supportsReconnection: true,
+    answerValidation: 'server_authoritative',
+    events: ['level:started', 'hint:unlocked', 'code:submitted', 'level:revealed', 'game:finished'],
+    stateTransitions: ['espera->cuenta_regresiva', 'cuenta_regresiva->partida', 'partida->finalizada'],
+  },
+  isFeatured: true,
+  isSampleData: true,
+};

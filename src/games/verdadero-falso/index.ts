@@ -1,0 +1,81 @@
+import type { GameModule } from '@/game-engine/types';
+
+export const verdaderoFalsoModule: GameModule = {
+  id: 'verdadero-o-falso',
+  slug: 'verdadero-falso',
+  name: 'Verdadero o Falso',
+  shortDescription:
+    'Dinámica ágil de afirmaciones rápidas ideal como rompehielos y para proyectar.',
+  description:
+    'Módulo MVP de partidas cortas (menos de 5 minutos) con dos opciones directas, pensado para todas las edades y para abrir reuniones presenciales o familiares.',
+  version: '0.1.0',
+  status: 'borrador',
+  engine: 'verdadero_falso',
+  categories: ['conocimiento_biblico', 'rompehielos'],
+  ageGroups: ['ninos', 'adolescentes', 'jovenes', 'adultos', 'familiar'],
+  difficulty: 'facil',
+  modalities: [
+    'individual',
+    'multijugador_competitivo',
+    'equipos_un_dispositivo',
+    'proyeccion_celulares',
+    'practica_libre',
+  ],
+  minPlayers: 1,
+  maxPlayers: 100,
+  estimatedMinutes: 4,
+  requiresConnection: true,
+  materials: ['Celular o computadora', 'Proyector opcional'],
+  instructions: [
+    'En cada ronda aparece una afirmación corta en pantalla.',
+    'Elegí Verdadero o Falso antes de que se termine el reloj.',
+    'Al revelar se muestra la explicación breve y el marcador actualizado.',
+  ],
+  printableResources: [],
+  audioVisualResources: [],
+  theme: {
+    accentClass: 'from-amber-500 via-orange-500 to-rose-500',
+    badgeClass: 'bg-amber-500/15 text-amber-800 dark:text-amber-200',
+    mood: 'Ágil y participativo',
+  },
+  coverImage: '/games/verdadero-falso-cover.jpg',
+  configSchema: [
+    {
+      key: 'rounds',
+      label: 'Cantidad de afirmaciones',
+      type: 'number',
+      defaultValue: 8,
+      min: 5,
+      max: 25,
+    },
+    {
+      key: 'secondsPerRound',
+      label: 'Segundos por afirmación',
+      type: 'number',
+      defaultValue: 12,
+      min: 5,
+      max: 30,
+    },
+  ],
+  scoring: {
+    basePoints: 100,
+    speedBonus: true,
+    streakBonus: true,
+    penaltyEnabled: false,
+    rankedEligible: true,
+  },
+  moderation: {
+    acceptsCommunityContributions: true,
+    requiresBibleReferenceForBiblicalBank: true,
+    allowsPrivateCustomBank: true,
+  },
+  runtime: {
+    supportsProjection: true,
+    supportsReconnection: true,
+    answerValidation: 'server_authoritative',
+    events: ['statement:started', 'choice:submitted', 'statement:revealed', 'game:finished'],
+    stateTransitions: ['espera->cuenta_regresiva', 'cuenta_regresiva->partida', 'partida->finalizada'],
+  },
+  isFeatured: true,
+  isSampleData: true,
+};

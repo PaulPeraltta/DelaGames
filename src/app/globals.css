@@ -1,0 +1,222 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+   DelaGames Design Tokens — Inspirados en la identidad visual de Mil Razones
+   ============================================================================ */
+:root {
+  --bg: #f4f2fc;
+  --panel: #ffffff;
+  --dim: #e9e5fa;
+  --line: #c9c1ee;
+  --dash: #8d81d6;
+  --gold: #ffcf5a;
+  --gold2: #b8892a;
+  --mint: #8ff0d6;
+  --mint2: #3fae94;
+  --coral: #ff8a6b;
+  --soft: #544b85;
+  --text: #1a1442;
+
+  /* Alias semánticos */
+  --surface: var(--bg);
+  --surface-card: var(--panel);
+  --surface-muted: var(--dim);
+  --ink: var(--text);
+  --ink-muted: var(--soft);
+  --border-subtle: var(--line);
+  --brand-primary: #35297f;
+  --brand-accent: var(--gold);
+  --pill-bg: #1a1442;
+  --pill-fg: var(--mint);
+}
+
+.dark {
+  --bg: #1a1442;
+  --panel: #241c55;
+  --dim: #2b2363;
+  --line: #4a3f94;
+  --dash: #6b5fc4;
+  --gold: #ffcf5a;
+  --gold2: #b8892a;
+  --mint: #8ff0d6;
+  --mint2: #3fae94;
+  --coral: #ff8a6b;
+  --soft: #c9c2f0;
+  --text: #ffffff;
+
+  --surface: var(--bg);
+  --surface-card: var(--panel);
+  --surface-muted: var(--dim);
+  --ink: var(--text);
+  --ink-muted: var(--soft);
+  --border-subtle: var(--line);
+  --brand-primary: var(--gold);
+  --brand-accent: var(--gold);
+  --pill-bg: var(--dim);
+  --pill-fg: var(--mint);
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  min-height: 100dvh;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Botones táctiles estilo Mil Razones */
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 800;
+  border-radius: 14px;
+  padding: 0.72rem 1.25rem;
+  background-color: var(--gold);
+  color: #1a1442;
+  box-shadow: 0 5px 0 var(--gold2);
+  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+  cursor: pointer;
+}
+
+.btn-gold:hover {
+  filter: brightness(1.03);
+}
+
+.btn-gold:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--gold2);
+}
+
+.btn-mint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 800;
+  border-radius: 14px;
+  padding: 0.72rem 1.25rem;
+  background-color: var(--mint);
+  color: #1a1442;
+  box-shadow: 0 5px 0 var(--mint2);
+  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+  cursor: pointer;
+}
+
+.btn-mint:hover {
+  filter: brightness(1.03);
+}
+
+.btn-mint:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--mint2);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  border-radius: 14px;
+  padding: 0.72rem 1.25rem;
+  background-color: transparent;
+  color: var(--ink);
+  border: 2px solid var(--line);
+  transition: background-color 140ms ease, border-color 140ms ease;
+  cursor: pointer;
+}
+
+.btn-ghost:hover {
+  background-color: var(--dim);
+  border-color: var(--dash);
+}
+
+.pill-mint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background-color: var(--pill-bg);
+  color: var(--pill-fg);
+}
+
+.game-input {
+  width: 100%;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background-color: var(--panel);
+  color: var(--ink);
+  padding: 0.7rem 0.95rem;
+  transition: border-color 140ms ease;
+}
+
+.game-input:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+/* Fichas de letras clásicas de Mil Razones */
+.letter-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.7rem;
+  border-radius: 0.55rem;
+  font-weight: 800;
+  font-size: 1.25rem;
+  background-color: var(--gold);
+  color: #1a1442;
+  box-shadow: 0 4px 0 var(--gold2);
+  user-select: none;
+}
+
+.letter-tile-mint {
+  background-color: var(--mint);
+  color: #1a1442;
+  box-shadow: 0 4px 0 var(--mint2);
+}
+
+.letter-tile-gap {
+  background-color: transparent;
+  color: var(--mint);
+  border: 2.5px dashed var(--dash);
+  box-shadow: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

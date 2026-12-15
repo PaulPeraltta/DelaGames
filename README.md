@@ -1,34 +1,49 @@
-# Mil Razones
+# DelaGames
 
-Juego multijugador en vivo de palabras y trivia (6, 12 o 16 rondas) pensado para proyectar en pantalla grande mientras los participantes responden desde el celular.
+Plataforma web gratuita y modular de juegos bíblicos y recreativos con identidad institucional **Del.A**.
 
-## Uso local (misma red Wi-Fi)
+> **Estado actual:** Fase 01 — Foundation (`v0.1.0`). Ver la hoja de ruta completa en [ROADMAP.md](./ROADMAP.md) y la especificación maestra en [SPECIFICATION.md](./SPECIFICATION.md).
 
-Requiere **Python 3** (no necesita instalar paquetes adicionales).
+## Stack tecnológico
 
-1. En Windows, hacé doble clic en `Iniciar_juego.bat` (o ejecutá `python mil_razones.py`).
-2. Se abrirá automáticamente la pantalla de **anfitrión** en el navegador y la consola mostrará:
-   - Las URLs locales para que los celulares ingresen (o escaneen el código QR).
-   - El enlace de anfitrión (`http://127.0.0.1:8765/?host=...`) por si necesitás volver a abrirlo.
-3. Mantené abierta la ventana de consola durante todo el juego.
+- **Frontend / Web:** Next.js (App Router) + React + TypeScript estricto + Tailwind CSS
+- **Datos / Auth / Realtime:** Supabase (PostgreSQL + RLS + Auth + Realtime + Storage)
+- **Pruebas:** Vitest
+- **Despliegue previsto:** Vercel
 
-## Despliegue online (Railway)
+## Inicio rápido en local
 
-El repositorio incluye `Procfile` (`web: python mil_razones.py`) y `requirements.txt`.
+```bash
+npm install
+npm run dev
+```
 
-### Variables de entorno opcionales
+Abrí `http://localhost:3000`. Sin variables de Supabase en `.env.local`, la app funciona en modo desarrollo local con **datos de prueba claramente marcados**.
 
-| Variable | Descripción | Valor por defecto |
-| --- | --- | --- |
-| `PORT` | Puerto donde escucha el servidor HTTP. | `8765` |
-| `HOST_KEY` | Clave fija para acceder como anfitrión (`/?host=<clave>`). Muy recomendada en producción para que la sesión no venza al reiniciar el servicio. | Aleatoria en cada inicio |
-| `PUBLIC_URL` | URL pública base (por ejemplo `https://juego.ejemplo.com`). | Usa `RAILWAY_PUBLIC_DOMAIN` si existe |
-| `RAILWAY_PUBLIC_DOMAIN` | Dominio asignado automáticamente por Railway. | *(vacío)* |
+### Conectar tu proyecto de Supabase
 
-## Estructura
+Seguí paso a paso [docs/SUPABASE_SETUP.md](./docs/SUPABASE_SETUP.md) para crear `.env.local`, aplicar `supabase/migrations/0001_foundation.sql` y asignar el primer `superadministrador`.
 
-- `mil_razones.py`: servidor HTTP (`ThreadingHTTPServer`), lógica del juego y aplicación web embebida.
-- `Iniciar_juego.bat`: lanzador rápido para Windows.
-- `logo.png`: logo mostrado en el encabezado.
-- `qrcode/`: copia embebida de `qrcode` para generar los códigos QR en SVG sin dependencias externas.
-- `Procfile` / `requirements.txt`: configuración de despliegue en Railway.
+## Comandos disponibles
+
+```bash
+npm run dev        # Servidor de desarrollo en http://localhost:3000
+npm run typecheck  # Verificación estricta de TypeScript
+npm run test       # Suite de pruebas automatizadas (Vitest)
+npm run lint       # Revisión ESLint
+npm run build      # Compilación de producción
+```
+
+## Documentación técnica
+
+- [SPECIFICATION.md](./SPECIFICATION.md) — Especificación maestra del producto
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — Arquitectura modular y decisiones técnicas
+- [GAME_DEVELOPMENT.md](./GAME_DEVELOPMENT.md) — Contrato `GameModule` y guía para integrar juegos
+- [SECURITY.md](./SECURITY.md) — Roles, RBAC, RLS, secretos y privacidad
+- [ROADMAP.md](./ROADMAP.md) — Fases y versiones
+- [CHANGELOG.md](./CHANGELOG.md) — Historial de cambios
+- [docs/SUPABASE_SETUP.md](./docs/SUPABASE_SETUP.md) — Conexión paso a paso con Supabase
+
+## Prototipo histórico (Mil Razones)
+
+El juego original en Python (`mil_razones.py`) se conserva operativo en [`legacy/mil-razones-python/`](./legacy/mil-razones-python/).
