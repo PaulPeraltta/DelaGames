@@ -12,6 +12,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { useSession } from '@/hooks/useSession';
 import type { GameModule } from '@/game-engine/types';
 import { MODALITY_LABELS, type GameModality } from '@/types/domain';
 
@@ -48,6 +49,7 @@ interface GameOverlayProps {
 }
 
 function GameOverlay({ game, onClose }: GameOverlayProps) {
+  const { profile } = useSession();
   const [view, setView] = useState<LauncherView>('menu');
 
   const supportsSolo =
@@ -68,7 +70,7 @@ function GameOverlay({ game, onClose }: GameOverlayProps) {
 
   // Estado de unirse a sala
   const [code, setCode] = useState('');
-  const [nickname, setNickname] = useState('');
+  const [nickname, setNickname] = useState(profile?.nickname ?? '');
   const [joinNotice, setJoinNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
   useEffect(() => {

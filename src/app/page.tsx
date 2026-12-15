@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ChevronRight, Sparkles } from 'lucide-react';
 import { GameCard } from '@/components/GameCard';
 import { GameLauncherButton } from '@/components/GameLauncher';
-import { getCatalog } from '@/services/catalog';
+import { getCatalogWithSupabase } from '@/services/catalog';
 import { getCategoriesWithGames } from '@/services/categories';
 
 const MINI_TILES = [
@@ -18,8 +18,8 @@ const MINI_TILES = [
   { ch: 'S', mint: true },
 ] as const;
 
-export default function HomePage() {
-  const catalog = getCatalog({ includeDrafts: true });
+export default async function HomePage() {
+  const catalog = await getCatalogWithSupabase({ includeDrafts: true });
   const games = catalog.games;
   const spotlight = games[0];
   const quickAndGroup = games.filter(

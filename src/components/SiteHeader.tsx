@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, Shield, X } from 'lucide-react';
 import { useState } from 'react';
 import { ThemeToggle } from './ThemeToggle';
+import { UserMenu } from './UserMenu';
 import { cn } from '@/utils/cn';
 
 const NAV_ITEMS = [
@@ -71,10 +72,11 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <UserMenu onNavigate={() => setOpen(false)} />
           <Link
             href="/admin"
             title="Panel administrativo (requiere rol autorizado)"
-            className="hidden items-center gap-1.5 rounded-xl border-2 border-[var(--line)] bg-[var(--panel)] px-3 py-1.5 text-sm font-semibold text-[var(--soft)] transition hover:border-[var(--dash)] hover:text-[var(--ink)] sm:inline-flex"
+            className="hidden items-center gap-1.5 rounded-xl border-2 border-[var(--line)] bg-[var(--panel)] px-3 py-1.5 text-sm font-semibold text-[var(--soft)] transition hover:border-[var(--dash)] hover:text-[var(--ink)] md:inline-flex"
           >
             <Shield className="h-4 w-4" aria-hidden="true" />
             <span>Admin</span>

@@ -2,6 +2,18 @@
 
 Todos los cambios relevantes del proyecto se registran aquí.
 
+## [0.2.0-core-platform] - 2026-12-15
+
+### Agregado
+- **Fase 02 (Core Platform)**:
+  - Autenticación opcional en `/acceder` (modo **Invitado** inmediato con apodo + avatar prediseñado, y **Cuenta** con Google OAuth, email/contraseña y recuperación vía Supabase Auth).
+  - Middleware de refresco de sesión (`src/middleware.ts`), callback seguro `/auth/callback` y `SessionProvider` con `UserMenu` en el encabezado.
+  - Página **Mi perfil** (`/perfil`) y Route Handler `/api/profile` con minimización de datos, 8 avatares prediseñados, congregación privada por defecto y preferencias de tema/movimiento.
+  - Endpoint real `POST /api/feedback` con validación en servidor, trampa honeypot antispam, rate limiting por IP e inserción en `public.feedback` (con modo vista previa local sin Supabase).
+  - Servicio `getCatalogWithSupabase()` con fusión de metadatos editoriales y fallback seguro al registro local.
+  - Panel `/admin` conectado a `getServerSession()` y `public.user_roles`.
+  - Nuevas pruebas automatizadas en `tests/profile-validation.test.ts` y `tests/feedback.test.ts`.
+
 ## [0.1.0-foundation] - 2026-12-15
 
 ### Agregado

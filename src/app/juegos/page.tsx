@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Compass } from 'lucide-react';
 import { CatalogExplorer } from '@/components/CatalogExplorer';
-import { getCatalog } from '@/services/catalog';
+import { getCatalogWithSupabase } from '@/services/catalog';
 
 export const metadata: Metadata = {
   title: 'Todos los juegos',
 };
 
-export default function GamesCatalogPage() {
-  const catalog = getCatalog({ includeDrafts: true });
+export default async function GamesCatalogPage() {
+  const catalog = await getCatalogWithSupabase({ includeDrafts: true });
 
   return (
     <div className="space-y-6">

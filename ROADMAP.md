@@ -4,8 +4,8 @@
 
 | Fase / Versión | Estado | Alcance principal |
 | --- | --- | --- |
-| **01 Foundation** (`v0.1`) | En progreso | Repositorio único, documentación técnica, estructura modular Next.js/TS/Tailwind, migración inicial SQL/RLS de Supabase, contrato `GameModule`, RBAC y catálogo con datos de prueba marcados. |
-| **02 Core Platform** (`v0.1 Alpha`) | Pendiente | Conexión real a Supabase Auth (invitado, Google y email), perfil básico, feedback persistente, búsqueda/filtros conectados a BD. |
+| **01 Foundation** (`v0.1`) | Completada | Repositorio único, documentación técnica, estructura modular Next.js/TS/Tailwind, migración inicial SQL/RLS de Supabase, contrato `GameModule`, RBAC, estilo visual, portadas 2D y catálogo con datos de prueba marcados. |
+| **02 Core Platform** (`v0.1 Alpha`) | Completada (lista para conectar `.env.local`) | Navegación Roblox-style, acceso opcional (invitado + Google/email con Supabase Auth y `/auth/callback`), middleware de sesión, **Mi perfil** con avatares prediseñados y privacidad por defecto, `/api/feedback` con antispam y catálogo conectado a Supabase con fallback local. |
 | **03 Game Engine** (`v0.2 Alpha`) | Pendiente | Runtime del primer motor (`trivia`) con validación en servidor, cronómetro y pruebas unitarias/integración. |
 | **04 Multiplayer** (`v0.3 Beta`) | Pendiente | Salas con código/QR/enlace, lobby en tiempo real (Supabase Realtime), equipos, reconexión por snapshot y modo proyección. |
 | **05 Admin Center** (`v0.4 Beta`) | Pendiente | Panel protegido por roles/RLS para gestionar juegos, categorías, preguntas, moderación básica y feedback. |
