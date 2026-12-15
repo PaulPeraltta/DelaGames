@@ -1,0 +1,2 @@
+# Sin dependencias externas: la librería `qrcode` está incluida localmente en ./qrcode.
+# Este archivo se mantiene para la detección automática de Python en Railway.

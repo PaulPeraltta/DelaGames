@@ -36,16 +36,18 @@ def tick():
   now=time.monotonic()
   if 0<=stage<len(R) and not revealed:
    el=now-started
-   todos=players and all(stage in p['texts'] for p in players.values())
-   if el>=25 or (todos and el-max(p['texts'][stage][1] for p in players.values())>=3):revealed=True;revealed_at=now
+   activos=[p for p in players.values() if now-p['seen']<12]
+   todos=bool(activos) and all(stage in p['texts'] for p in activos)
+   if el>=25 or (todos and el-max(p['texts'][stage][1] for p in activos)>=3):revealed=True;revealed_at=now
   elif 0<=stage<len(R) and revealed and now-revealed_at>=PAUSA:
    stage+=1;started=now;revealed=False
 def state(pid,host=False):
- tick()
  with lock:
+  if pid in players:players[pid]['seen']=time.monotonic()
+  tick()
   rem=max(0,25-(time.monotonic()-started)) if 0<=stage<len(R) else 0
   q=R[stage] if 0<=stage<len(R) else None
-  return dict(urls=urls,stage=stage,total=len(R),options=OPCIONES,remaining=round(rem,1),revealed=revealed,question=q[:3] if q else None,slots=len(norm(q[3])) if q else 0,next_in=max(0,round(PAUSA-(time.monotonic()-revealed_at),1)) if q and revealed else None,answer=q[3:] if q and revealed else None,players=sorted([dict(name=p['name'],score=p['score']) for p in players.values()],key=lambda x:-x['score']),submitted=stage in players.get(pid,{}).get('answers',{}),feedback=players.get(pid,{}).get('answers',{}).get(stage),count=sum(stage in p['answers'] for p in players.values()),me=players.get(pid,{}).get('name'),responses=sorted([dict(name=p['name'],answer=p['texts'][stage][0],ok=p['answers'][stage]>0,pts=p['answers'][stage],t=p['texts'][stage][1]) for p in players.values() if stage in p['texts']],key=lambda r:r['t']) if host and 0<=stage<len(R) else None)
+  return dict(urls=urls,is_host=host,stage=stage,total=len(R),options=OPCIONES,remaining=round(rem,1),revealed=revealed,question=q[:3] if q else None,slots=len(norm(q[3])) if q else 0,next_in=max(0,round(PAUSA-(time.monotonic()-revealed_at),1)) if q and revealed else None,answer=q[3:] if q and revealed else None,players=sorted([dict(name=p['name'],score=p['score']) for p in players.values()],key=lambda x:-x['score']),submitted=stage in players.get(pid,{}).get('answers',{}),feedback=players.get(pid,{}).get('answers',{}).get(stage),count=sum(stage in p['answers'] for p in players.values()),me=players.get(pid,{}).get('name'),responses=sorted([dict(name=p['name'],answer=p['texts'][stage][0],ok=p['answers'][stage]>0,pts=p['answers'][stage],t=p['texts'][stage][1]) for p in players.values() if stage in p['texts']],key=lambda r:r['t']) if host and 0<=stage<len(R) else None)
 HTML=r'''<!doctype html>
 <html lang="es">
 <head>
@@ -123,7 +125,9 @@ button.ghost{background:transparent;color:#fff;border:2px solid var(--line);box-
 #url{font-size:clamp(22px,4.6vh,40px);font-weight:800;color:var(--gold);overflow-wrap:anywhere}
 #network{font-size:16px;padding:8px 12px;width:auto;max-width:100%}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips span{background:var(--panel);border-radius:999px;padding:6px 14px;font-size:clamp(14px,2.2vh,17px)}
+.chips span{background:var(--panel);border-radius:999px;padding:6px 14px;font-size:clamp(14px,2.2vh,17px);display:inline-flex;align-items:center;gap:8px}
+.chips .kick{all:unset;cursor:pointer;color:var(--soft);font-weight:800;line-height:1;padding:0 2px}
+.chips .kick:hover{color:var(--coral)}
 .big{font-size:clamp(40px,10vh,96px);font-weight:800;color:var(--gold);line-height:1;letter-spacing:-.03em}
 .split{flex:0 1 auto;min-height:0;overflow:hidden;display:flex;gap:clamp(14px,3vw,40px);align-items:flex-start;justify-content:center;width:100%;flex-wrap:wrap}
 .resp{flex:1 1 100%;max-width:none;display:flex;flex-direction:column;gap:clamp(6px,1.2vh,12px);text-align:left}
@@ -192,6 +196,12 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 
 </header>
 
 <div class="stage">
+ <div class="col" id="sBadHost" hidden>
+  <h2>Sesión de anfitrión no válida</h2>
+  <p class="soft">La clave venció o es incorrecta. Abrí el enlace de anfitrión que aparece en la consola o entrá como jugador.</p>
+  <button type="button" class="ghost" id="asPlayer">Entrar como jugador</button>
+ </div>
+
  <div class="col" id="sJoin" hidden>
   <h2 id="joinTitle">6 rondas de palabras</h2>
   <p class="soft"><span class="gold">Cuanto más rápido respondas, más puntos.</span></p>
@@ -206,7 +216,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 
  </div>
 
  <div class="lobby" id="sLobbyHost" hidden>
-  <div class="qr"><img id="qr" alt="Código QR para entrar al juego"></div>
+  <div class="qr" id="qrBox"><img id="qr" alt="Código QR para entrar al juego"></div>
   <div class="col">
    <h2>Escaneá para jugar</h2>
    <p class="soft">O entrá desde el navegador en</p>
@@ -264,6 +274,7 @@ footer{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 
 <footer id="foot" hidden>
  <div class="meter" id="meter"><div><span id="countTxt"></span><span class="soft" id="footUrl"></span></div><div class="bar"><div id="barFill"></div></div></div>
  <div class="btns">
+  <button type="button" class="ghost" id="clear" hidden>Vaciar sala</button>
   <button type="button" class="ghost" id="restart" hidden>Reiniciar</button>
   <button type="button" class="ghost" id="reveal">Mostrar respuesta</button>
   <button type="button" id="next">Iniciar juego</button>
@@ -283,15 +294,18 @@ const show=(id,on)=>{$(id).hidden=!on};
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 $('arc').style.strokeDasharray=C;
 async function api(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return r.json()}
-async function act(a){await api('/host',{key:host,action:a});refresh()}
+async function act(a,extra){try{await api('/host',{key:host,action:a,...(extra||{})})}catch(e){}refresh()}
+$('asPlayer').onclick=()=>{location.href='/'};
 $('next').onclick=()=>act('next');
 $('reveal').onclick=()=>act('reveal');
-let armed=0;
+let armed=0,clearArmed=0;
 $('restart').onclick=()=>{const done=s&&s.stage>=s.total;if(done||Date.now()-armed<3000){armed=0;act('reset');return}armed=Date.now();$('restart').textContent='¿Seguro? Tocá de nuevo';setTimeout(()=>{if(armed&&Date.now()-armed>=3000){armed=0;render()}},3100)};
+$('clear').onclick=()=>{if(Date.now()-clearArmed<3000){clearArmed=0;act('clear');return}clearArmed=Date.now();$('clear').textContent='¿Seguro? Tocá de nuevo';setTimeout(()=>{if(clearArmed&&Date.now()-clearArmed>=3000){clearArmed=0;render()}},3100)};
 let optKey='';
 function renderOpts(){const k=s.total+'|'+JSON.stringify(s.options);if(k===optKey)return;optKey=k;$('opts').replaceChildren(...Object.entries(s.options).map(([n,min])=>{const b=el('button',+n===s.total?'on':'',n+' preguntas');b.type='button';b.append(el('small','','hasta '+min+' min'));b.onclick=()=>api('/host',{key:host,action:'size',n:+n}).then(refresh);return b}))}
-$('joinForm').onsubmit=async e=>{e.preventDefault();const n=$('name').value.trim();if(!n)return;$('joinErr').textContent='';try{const r=await api('/join',{name:n});if(r.error){$('joinErr').textContent=r.error;return}pid=r.pid;store.set('milpid',pid);refresh()}catch(err){$('joinErr').textContent='No se pudo conectar. Probá de nuevo.'}};
-$('form').onsubmit=async e=>{e.preventDefault();const a=$('answer').value.trim();if(!a)return;try{await api('/answer',{pid,answer:a})}catch(err){}refresh()};
+let joining=false,sending=false;
+$('joinForm').onsubmit=async e=>{e.preventDefault();if(joining)return;const n=$('name').value.trim();if(!n)return;const btn=$('joinForm').querySelector('button');joining=true;btn.disabled=true;$('joinErr').textContent='';try{const r=await api('/join',{name:n});if(r.error){$('joinErr').textContent=r.error;return}pid=r.pid;store.set('milpid',pid);refresh()}catch(err){$('joinErr').textContent='No se pudo conectar. Probá de nuevo.'}finally{joining=false;btn.disabled=false}};
+$('form').onsubmit=async e=>{e.preventDefault();if(sending)return;const a=$('answer').value.trim();if(!a)return;const btn=$('form').querySelector('button');sending=true;btn.disabled=true;try{await api('/answer',{pid,answer:a})}catch(err){}finally{sending=false;btn.disabled=false}refresh()};
 function showQR(){const u=$('network').value;$('qr').src='/qr?url='+encodeURIComponent(u);$('url').textContent=u.replace(/^https?:\/\//,'');$('footUrl').textContent='Entrá en '+u.replace(/^https?:\/\//,'')}
 $('network').onchange=showQR;
 const isTiles=t=>/^(\S )+\S$/.test(t);
@@ -319,14 +333,14 @@ function fitCards(total){
 }
 if(document.fonts)document.fonts.ready.then(()=>{ansKey='';if(s)render()});
 function capped(list,max,make){const out=list.slice(0,max).map(make);if(list.length>max)out.push(el('span','','+'+(list.length-max)+' más'));return out}
-function renderResponses(v,n){
- const r=host&&s.responses||[];
- show('answered',!!host&&v==='play'&&r.length>0);
- show('respBox',!!host&&v==='reveal');
- if(!host)return;
+function renderResponses(v,n,isHost){
+ const r=isHost&&s.responses||[];
+ show('answered',isHost&&v==='play'&&r.length>0);
+ show('respBox',isHost&&v==='reveal');
+ if(!isHost)return;
  const k=v+'|'+s.stage+'|'+r.length+'|'+innerHeight;if(k===ansKey)return;ansKey=k;
  const small=innerHeight<850;
- if(v==='play'){$('ansChips').replaceChildren(...capped(r,small?16:30,x=>{const id=s.stage+x.name,c=el('span',seen.has(id)?'':'new',x.name);seen.add(id);return c}))}
+ if(v==='play'){$('ansChips').replaceChildren(...capped(r,small?16:30,x=>{const id=s.stage+'|'+x.name,c=el('span',seen.has(id)?'':'new',x.name);seen.add(id);return c}))}
  if(v==='reveal'){
   const by=new Map(r.map(x=>[x.name,x])),rows=ranked(s.players);
   const ok=r.filter(x=>x.ok).length,bad=r.length-ok,none=n-r.length;
@@ -352,23 +366,31 @@ function confetti(){
  requestAnimationFrame(f);
 }
 function render(){
+ const isHost=!!host&&!!s.is_host,badHost=!!host&&!s.is_host;
+ show('sBadHost',badHost);
+ if(badHost){
+  document.body.classList.toggle('host',false);document.body.dataset.view='badhost';
+  for(const id of ['rounds','sJoin','sLobbyHost','sLobbyPlayer','sQ','sFinal','respBox','answered','rank','foot'])show(id,false);
+  return;
+ }
  const me=s.me,started=s.stage>=0,done=s.stage>=s.total,active=started&&!done;
- const v=!host&&!me?'join':!started?'lobby':done?'final':s.revealed?'reveal':'play';
+ const v=!isHost&&!me?'join':!started?'lobby':done?'final':s.revealed?'reveal':'play';
  const n=s.players.length,rows=ranked(s.players);
- document.body.classList.toggle('host',!!host);document.body.dataset.view=v;
+ document.body.classList.toggle('host',isHost);document.body.dataset.view=v;
  show('rounds',active);
  if(active){const R=$('rounds');R.replaceChildren();for(let i=0;i<s.total;i++)R.append(el('i',i<s.stage?'done':i===s.stage?'now':''));R.append(el('span','','Ronda '+(s.stage+1)+' de '+s.total))}
  show('sJoin',v==='join');
  if(v==='join'){$('joinForm').hidden=started;show('late',started);$('joinCount').textContent=started?'':(n?plural(n,'persona ya está adentro','personas ya están adentro'):'')}
- show('sLobbyHost',v==='lobby'&&!!host);
- show('sLobbyPlayer',v==='lobby'&&!host);
- if(host&&!qrDone&&s.urls.length){for(const u of s.urls){const o=el('option','',u);o.value=u;$('network').append(o)}$('network').hidden=s.urls.length<2;showQR();qrDone=true}
+ show('sLobbyHost',v==='lobby'&&isHost);
+ show('sLobbyPlayer',v==='lobby'&&!isHost);
+ if(isHost){show('qrBox',s.urls.length>0);if(!s.urls.length)$('url').textContent='Sin red detectada (conectate al Wi-Fi y reiniciá)'}
+ if(isHost&&!qrDone&&s.urls.length){for(const u of s.urls){const o=el('option','',u);o.value=u;$('network').append(o)}$('network').hidden=s.urls.length<2;showQR();qrDone=true}
  if(v==='lobby'){
-  if(host)renderOpts();
+  if(isHost)renderOpts();
   $('lobbyCount').textContent=n?plural(n,'participante','participantes'):'Todavía no entró nadie';
   $('waitCount').textContent=plural(n,'participante','participantes');
   $('meName').textContent=me||'';
-  const k=s.players.map(p=>p.name).join('\n');if(k!==chipKey){chipKey=k;const MAX=24,list=s.players.slice(-MAX).map(p=>el('span','',p.name));if(n>MAX)list.unshift(el('span','','+'+(n-MAX)+' más'));$('chips').replaceChildren(...list)}
+  const k=s.players.map(p=>p.name).join('\n');if(k!==chipKey){chipKey=k;const MAX=24,list=s.players.slice(-MAX).map(p=>{const c=el('span','',p.name);if(isHost){const x=el('button','kick','×');x.type='button';x.title='Quitar a '+p.name;x.setAttribute('aria-label','Quitar a '+p.name);x.onclick=()=>act('kick',{name:p.name});c.append(x)}return c});if(n>MAX)list.unshift(el('span','','+'+(n-MAX)+' más'));$('chips').replaceChildren(...list)}
  }
  show('sQ',active);
  if(active){
@@ -383,11 +405,11 @@ function render(){
   show('ring',running);$('secs').textContent=Math.ceil(rem);$('arc').style.strokeDashoffset=C*(1-rem/T);$('ring').classList.toggle('low',rem<=5);
   show('ans',s.revealed);
   if(s.revealed){$('ansWord').textContent=s.answer[0];show('ansWord',!filled);$('ansVerse').textContent=s.answer[2]||'';$('ansRef').textContent=s.answer[1]}
-  show('form',!host&&running&&rem>0&&!s.submitted);
+  show('form',!isHost&&running&&rem>0&&!s.submitted);
   const nx=s.next_in!=null?Math.ceil(s.next_in):null,nxt=nx==null?'':(s.stage===s.total-1?'Resultados finales en ':'Siguiente ronda en ')+nx+' s';
-  $('status').textContent=host?'':!running?nxt:s.submitted?'Respuesta recibida. Esperá la respuesta correcta.':rem<=0?'Se terminó el tiempo':'';
-  show('result',!host&&s.revealed);
-  if(!host&&s.revealed){const pts=s.feedback||0,ok=s.submitted&&pts>0;$('result').className=ok?'ok':'';$('resTitle').textContent=ok?'¡Correcto!':s.submitted?'Esta vez no':'No respondiste';$('resPts').textContent=ok?'+'+pts+' puntos':'0 puntos'}
+  $('status').textContent=isHost?'':!running?nxt:s.submitted?'Respuesta recibida. Esperá la respuesta correcta.':rem<=0?'Se terminó el tiempo':'';
+  show('result',!isHost&&s.revealed);
+  if(!isHost&&s.revealed){const pts=s.feedback||0,ok=s.submitted&&pts>0;$('result').className=ok?'ok':'';$('resTitle').textContent=ok?'¡Correcto!':s.submitted?'Esta vez no':'No respondiste';$('resPts').textContent=ok?'+'+pts+' puntos':'0 puntos'}
  }
  show('sFinal',v==='final');
  if(v==='final'&&!confettiDone){confettiDone=true;confetti()}
@@ -395,37 +417,58 @@ function render(){
  $('joinTitle').textContent=s.total+' rondas de palabras';
  if(v==='final'){
   const best=rows.filter(r=>r.pos===1).map(r=>r.name),mine=rows.find(r=>r.name===me);
-  if(host||!mine){$('finLabel').textContent=best.length>1?'Ganadores':'Ganador';$('finBig').textContent=!best.length?'Fin del juego':best.length<=3?best.join(' y '):'Empate entre '+best.length;$('finSub').textContent=best.length?rows[0].score+' puntos · ¡Gracias por jugar!':''}
+  if(isHost||!mine){const winTxt=!best.length?'Fin del juego':best.length===1?best[0]:best.length<=3?best.slice(0,-1).join(', ')+' y '+best[best.length-1]:'Empate entre '+best.length;$('finLabel').textContent=best.length>1?'Ganadores':'Ganador';$('finBig').textContent=winTxt;$('finSub').textContent=best.length?rows[0].score+' puntos · ¡Gracias por jugar!':''}
   else{$('finLabel').textContent='Terminaste en el puesto';$('finBig').textContent=mine.pos+'.º de '+n;$('finSub').textContent=mine.score+' puntos · ¡Gracias por jugar!'}
  }
- renderResponses(v,n);
- const showRank=(v==='reveal'&&!host)||v==='final';show('rank',showRank);
- if(showRank)renderRank(rows,host?5:3,host?null:me);
- show('foot',!!host);
- if(host){
+ renderResponses(v,n,isHost);
+ const showRank=(v==='reveal'&&!isHost)||v==='final';show('rank',showRank);
+ if(showRank)renderRank(rows,isHost?5:3,isHost?null:me);
+ show('foot',isHost);
+ if(isHost){
   show('meter',active);
   $('countTxt').textContent=active?s.count+' de '+n+' respondieron':plural(n,'participante','participantes');
   $('footUrl').hidden=active;
   $('barFill').style.width=active&&n?(100*s.count/n)+'%':'0%';
   $('next').disabled=active&&!s.revealed;$('next').hidden=done;
   $('next').textContent=(!started?'Iniciar juego':s.stage===s.total-1?'Ver ganador':'Siguiente ronda')+(active&&s.revealed&&s.next_in!=null?' ('+Math.ceil(s.next_in)+')':'');
+  $('clear').hidden=!((!started||done)&&n>0);if(!clearArmed)$('clear').textContent='Vaciar sala';
   $('restart').hidden=!started;$('restart').className=done?'':'ghost';if(!armed)$('restart').textContent=done?'Jugar de nuevo':'Reiniciar';
   $('reveal').hidden=!active;$('reveal').disabled=s.revealed;
  }
 }
+let pollTimer=0,reqSeq=0,lastSeq=0;
 async function refresh(){
- try{s=await (await fetch('/state?pid='+encodeURIComponent(pid)+(host?'&key='+encodeURIComponent(host):''))).json()}catch(e){show('conn',true);return}
- show('conn',false);render();
+ clearTimeout(pollTimer);pollTimer=0;
+ const seq=++reqSeq,ac=new AbortController(),to=setTimeout(()=>ac.abort(),4000);
+ try{
+  const r=await fetch('/state?pid='+encodeURIComponent(pid)+(host?'&key='+encodeURIComponent(host):''),{signal:ac.signal,cache:'no-store'});
+  if(!r.ok)throw new Error(r.status);
+  const data=await r.json();
+  if(seq>=lastSeq){lastSeq=seq;s=data;show('conn',false);render()}
+ }catch(e){
+  if(seq===reqSeq)show('conn',true);
+ }finally{
+  clearTimeout(to);
+  if(seq===reqSeq)pollTimer=setTimeout(refresh,500);
+ }
 }
-setInterval(refresh,500);refresh();
+refresh();
 }
 </script>
 </body>
 </html>'''
 class H(BaseHTTPRequestHandler):
+ protocol_version='HTTP/1.1'
+ timeout=15
  def log_message(self,*a): pass
- def send(self,obj,html=False):
-  b=(obj if html else json.dumps(obj,ensure_ascii=False)).encode();self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8' if html else 'application/json; charset=utf-8');self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(b)
+ def send(self,obj,html=False,status=200):
+  b=(obj if html else json.dumps(obj,ensure_ascii=False)).encode()
+  self.send_response(status)
+  self.send_header('Content-Type','text/html; charset=utf-8' if html else 'application/json; charset=utf-8')
+  self.send_header('Content-Length',str(len(b)))
+  self.send_header('Cache-Control','no-store')
+  self.end_headers()
+  self.wfile.write(b)
  def do_GET(self):
   from urllib.parse import parse_qs
   u=urlparse(self.path)
@@ -435,34 +478,49 @@ class H(BaseHTTPRequestHandler):
    qr=qrcode.QRCode(border=4);qr.add_data(target);qr.make(fit=True);m=qr.get_matrix();n=len(m)
    path=''.join(f'M{x} {y}h1v1h-1z' for y,row in enumerate(m) for x,v in enumerate(row) if v)
    b=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {n} {n}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path d="{path}" fill="black"/></svg>'.encode()
-   self.send_response(200);self.send_header('Content-Type','image/svg+xml');self.end_headers();self.wfile.write(b);return
+   self.send_response(200);self.send_header('Content-Type','image/svg+xml');self.send_header('Content-Length',str(len(b)));self.end_headers();self.wfile.write(b);return
   if u.path=='/logo.png' and LOGO:
-   self.send_response(200);self.send_header('Content-Type','image/png');self.send_header('Cache-Control','max-age=3600');self.end_headers();self.wfile.write(LOGO);return
-  if u.path=='/state':qs=parse_qs(u.query);self.send(state(qs.get('pid',[''])[0],qs.get('key',[''])[0]==key))
+   self.send_response(200);self.send_header('Content-Type','image/png');self.send_header('Content-Length',str(len(LOGO)));self.send_header('Cache-Control','max-age=3600');self.end_headers();self.wfile.write(LOGO);return
+  if u.path=='/state':qs=parse_qs(u.query);self.send(state(qs.get('pid',[''])[0],secrets.compare_digest(qs.get('key',[''])[0],key)))
   else:self.send(HTML,True)
  def do_POST(self):
   global stage,started,revealed,revealed_at,R
-  try:d=json.loads(self.rfile.read(min(int(self.headers.get('Content-Length',0)),8192)))
-  except Exception:return self.send({'error':'Datos inválidos'})
-  tick()
+  try:
+   cl=int(self.headers.get('Content-Length','0'))
+   if cl<0 or cl>8192:self.close_connection=True;return self.send({'error':'Datos inválidos'},status=400)
+   d=json.loads(self.rfile.read(cl))
+   if not isinstance(d,dict):return self.send({'error':'Datos inválidos'},status=400)
+  except Exception:self.close_connection=True;return self.send({'error':'Datos inválidos'},status=400)
   with lock:
+   tick()
    if self.path=='/join':
     if stage>=0:return self.send({'error':'La partida ya empezó'})
     n=str(d.get('name','')).strip()[:25]
     if not n or any(p['name'].casefold()==n.casefold() for p in players.values()):return self.send({'error':'Elegí otro nombre'})
-    pid=secrets.token_urlsafe(16);players[pid]=dict(name=n,score=0,answers={},texts={});return self.send({'pid':pid})
-   if self.path=='/host' and d.get('key')==key:
+    pid=secrets.token_urlsafe(16);players[pid]=dict(name=n,score=0,answers={},texts={},seen=time.monotonic());return self.send({'pid':pid})
+   if self.path=='/host':
+    k=d.get('key')
+    if not isinstance(k,str) or not secrets.compare_digest(k,key):return self.send({'error':'Clave de anfitrión inválida'},status=403)
     if d.get('action')=='next' and (stage==-1 or revealed) and stage<len(R):stage+=1;started=time.monotonic();revealed=False
     elif d.get('action')=='reveal' and 0<=stage<len(R) and not revealed:revealed=True;revealed_at=time.monotonic()
     elif d.get('action')=='size' and stage==-1 and d.get('n') in OPCIONES:R=armar(d['n'])
     elif d.get('action')=='reset':
      stage=-1;revealed=False
      for p in players.values():p['score']=0;p['answers']={};p['texts']={}
-   if self.path=='/answer' and d.get('pid') in players and 0<=stage<len(R) and not revealed:
-    p=players[d['pid']];elapsed=time.monotonic()-started
-    if stage not in p['answers'] and elapsed<25:
-     correct=norm(str(d.get('answer','')))==norm(R[stage][3]);pts=round(100+100*(1-elapsed/25))*(2 if stage==len(R)-1 else 1) if correct else 0;p['score']+=pts;p['answers'][stage]=pts;p['texts'][stage]=(str(d.get('answer','')).strip()[:30],round(elapsed,2))
-   self.send({'ok':True})
+    elif d.get('action')=='clear':
+     stage=-1;revealed=False;players.clear()
+    elif d.get('action')=='kick' and stage==-1:
+     target=str(d.get('name',''))
+     for kpid,p in list(players.items()):
+      if p['name']==target:del players[kpid];break
+    return self.send({'ok':True})
+   if self.path=='/answer':
+    if d.get('pid') in players and 0<=stage<len(R) and not revealed:
+     p=players[d['pid']];now=time.monotonic();p['seen']=now;elapsed=now-started
+     if stage not in p['answers'] and elapsed<25:
+      correct=norm(str(d.get('answer','')))==norm(R[stage][3]);pts=round(100+100*(1-elapsed/25))*(2 if stage==len(R)-1 else 1) if correct else 0;p['score']+=pts;p['answers'][stage]=pts;p['texts'][stage]=(str(d.get('answer','')).strip()[:30],round(elapsed,2))
+    return self.send({'ok':True})
+   return self.send({'error':'No encontrado'},status=404)
 def red_local():
  ips=[]
  def add(ip):
@@ -483,13 +541,16 @@ def red_local():
     for i in re.findall(r'\b(?:\d{1,3}\.){3}\d{1,3}\b',line):add(i)
  except (OSError,subprocess.SubprocessError):pass
  return [f'http://{i}:{PORT}' for i in ips]
+class Server(ThreadingHTTPServer):
+ allow_reuse_address=os.name!='nt'
+ daemon_threads=True
 if __name__=='__main__':
- server=ThreadingHTTPServer(('0.0.0.0',PORT),H)
+ server=Server(('0.0.0.0',PORT),H)
  if PUBLIC_URL:
   urls=[PUBLIC_URL]
   print('MIL RAZONES (en internet)\nJugadores: '+PUBLIC_URL+'\nAnfitrión: '+PUBLIC_URL+'/?host='+key,flush=True)
  else:
   urls=red_local()
-  print('MIL RAZONES\nCelulares (misma red Wi-Fi):\n'+'\n'.join(urls)+'\nNo cierres esta ventana durante el juego.',flush=True)
+  print('MIL RAZONES\nCelulares (misma red Wi-Fi):\n'+'\n'.join(urls)+f'\nAnfitrión: http://127.0.0.1:{PORT}/?host='+key+'\nNo cierres esta ventana durante el juego.',flush=True)
   webbrowser.open(f'http://127.0.0.1:{PORT}/?host='+key)
  server.serve_forever()
