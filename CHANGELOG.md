@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes del proyecto se registran aquí.
 
+## [0.4.0-multiplayer] - 2026-12-15
+
+### Agregado
+- **Fase 04 (Multiplayer en vivo)**:
+  - Motor autoritativo de salas (`src/multiplayer/room-engine.ts` y `room-store.ts`) sobre el contrato `GameEngineAdapter`: estados `espera → cuenta_regresiva → partida ↔ pausa → finalizada | cancelada`, equipos balanceados (Equipo Dorado vs Equipo Menta), auto-revelación por jugadores activos y auto-avance.
+  - APIs de sala `/api/rooms` (`POST`), `/api/rooms/[code]` (`GET`), `/join`, `/host`, `/answer` y `/qr` (generación SVG con detección automática de IP Wi-Fi local).
+  - Interfaz en vivo para **Anfitrión/Proyector** y **Jugador** ([MilRazonesRoomPlayer.tsx](./src/components/MilRazonesRoomPlayer.tsx)) integrada en el overlay pantalla completa de [GameLauncher.tsx](./src/components/GameLauncher.tsx) y en el acceso directo por QR `/unirse?code=XXXXXX`.
+  - Pruebas automatizadas en `tests/multiplayer-room.test.ts`.
+
 ## [0.3.0-game-engine] - 2026-12-15
 
 ### Agregado

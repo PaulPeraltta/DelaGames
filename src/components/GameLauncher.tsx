@@ -19,6 +19,10 @@ import {
   X,
 } from 'lucide-react';
 import { MilRazonesPlayer, type MilRazonesSnapshot } from './MilRazonesPlayer';
+import {
+  MilRazonesRoomPlayer,
+  type MilRazonesRoomSnapshot,
+} from './MilRazonesRoomPlayer';
 import { useSession } from '@/hooks/useSession';
 import type { GameModule } from '@/game-engine/types';
 import {
@@ -30,7 +34,7 @@ import {
   type GameModality,
 } from '@/types/domain';
 
-type LauncherView = 'menu' | 'individual' | 'playing_solo' | 'create' | 'join';
+type LauncherView = 'menu' | 'individual' | 'playing_solo' | 'create' | 'join' | 'playing_room';
 
 interface GameLauncherButtonProps {
   game: GameModule;
@@ -309,6 +313,16 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
     token: string;
     snapshot: MilRazonesSnapshot;
   } | null>(null);
+  const [teamsEnabled, setTeamsEnabled] = useState(false);
+  const [creatingRoom, setCreatingRoom] = useState(false);
+  const [joiningRoom, setJoiningRoom] = useState(false);
+  const [activeRoom, setActiveRoom] = useState<{
+    role: 'host' | 'player';
+    code: string;
+    token: string;
+    joinUrls?: string[];
+    snapshot: MilRazonesRoomSnapshot;
+  } | null>(null);
   const [createNotice, setCreateNotice] = useState<string | null>(null);
 
   const [code, setCode] = useState('');
@@ -404,17 +418,59 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
     void startSoloSession();
   }
 
-  function handleCreateRoom(e: React.FormEvent) {
+  async function handleCreateRoom(e: React.FormEvent) {
     e.preventDefault();
-    const summary = game.configSchema
-      .map((f) => `${f.label}: ${String(configValues[f.key])}`)
-      .join(' · ');
-    setCreateNotice(
-      `Sala lista para "${game.name}" (${MODALITY_LABELS[modality]} · ${summary}). El lobby en tiempo real con código y QR se activa en Fase 04 (Multiplayer).`,
-    );
+    if (game.id !== 'mil-razones') {
+      const summary = game.configSchema
+        .map((f) => `${f.label}: ${String(configValues[f.key])}`)
+        .join(' · ');
+      setCreateNotice(
+        `Sala configurada para "${game.name}" (${MODALITY_LABELS[modality]} · ${summary}). El adaptador jugable de este módulo se integra en Fase 06.`,
+      );
+      return;
+    }
+
+    setCreatingRoom(true);
+    setCreateNotice(null);
+    try {
+      const res = await fetch('/api/rooms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          gameId: game.id,
+          modality,
+          teamsEnabled,
+          hostNickname: profile?.nickname || 'Anfitrión',
+          config: configValues,
+        }),
+      });
+      const data = (await res.json()) as {
+        code?: string;
+        hostToken?: string;
+        joinUrls?: string[];
+        snapshot?: MilRazonesRoomSnapshot;
+        error?: string;
+      };
+      if (!res.ok || !data.code || !data.hostToken || !data.snapshot) {
+        setCreateNotice(data.error ?? 'No se pudo crear la sala.');
+        return;
+      }
+      setActiveRoom({
+        role: 'host',
+        code: data.code,
+        token: data.hostToken,
+        joinUrls: data.joinUrls,
+        snapshot: data.snapshot,
+      });
+      setView('playing_room');
+    } catch {
+      setCreateNotice('No se pudo conectar con el servidor para crear la sala.');
+    } finally {
+      setCreatingRoom(false);
+    }
   }
 
-  function handleJoinRoom(e: React.FormEvent) {
+  async function handleJoinRoom(e: React.FormEvent) {
     e.preventDefault();
     const cleanCode = code.trim().toUpperCase();
     const cleanNick = nickname.trim();
@@ -431,10 +487,41 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
       return;
     }
 
-    setJoinNotice({
-      kind: 'ok',
-      text: `Código ${cleanCode} validado para "${game.name}". La conexión en vivo con Supabase Realtime se habilita en Fase 04.`,
-    });
+    setJoiningRoom(true);
+    setJoinNotice(null);
+    try {
+      const res = await fetch(`/api/rooms/${encodeURIComponent(cleanCode)}/join`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nickname: cleanNick,
+          avatarKey: profile?.avatarKey,
+        }),
+      });
+      const data = (await res.json()) as {
+        playerToken?: string;
+        snapshot?: MilRazonesRoomSnapshot;
+        error?: string;
+      };
+      if (!res.ok || !data.playerToken || !data.snapshot) {
+        setJoinNotice({
+          kind: 'err',
+          text: data.error ?? 'No se pudo ingresar a la sala.',
+        });
+        return;
+      }
+      setActiveRoom({
+        role: 'player',
+        code: cleanCode,
+        token: data.playerToken,
+        snapshot: data.snapshot,
+      });
+      setView('playing_room');
+    } catch {
+      setJoinNotice({ kind: 'err', text: 'No se pudo conectar con el servidor.' });
+    } finally {
+      setJoiningRoom(false);
+    }
   }
 
   function renderConfigFields(prefix: string) {
@@ -520,7 +607,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
       className="fixed inset-0 z-[100] flex h-dvh w-screen flex-col overflow-hidden bg-[#1a1442] text-white"
     >
       {/* Fondo atmosférico en menú; en partida activa fondo puro #1a1442 del juego */}
-      {view !== 'playing_solo' && game.coverImage ? (
+      {view !== 'playing_solo' && view !== 'playing_room' && game.coverImage ? (
         <>
           <Image
             src={game.coverImage}
@@ -534,7 +621,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
             className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#1a1442]/85 via-[#1a1442]/85 to-[#1a1442]/95"
           />
         </>
-      ) : view !== 'playing_solo' ? (
+      ) : view !== 'playing_solo' && view !== 'playing_room' ? (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-20 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-[#4a3f94]/30 blur-3xl"
@@ -549,6 +636,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
               type="button"
               onClick={() => {
                 setActiveSolo(null);
+                setActiveRoom(null);
                 setView('menu');
               }}
               className="inline-flex items-center gap-1 rounded-xl border border-[#4a3f94] bg-[#241c55]/90 px-3 py-1.5 text-xs font-bold text-[#c9c2f0] transition hover:bg-[#2b2363] hover:text-white"
@@ -592,14 +680,14 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
       {/* Escenario inmersivo */}
       <div
         className={`relative z-10 flex flex-1 flex-col overflow-y-auto ${
-          view === 'playing_solo'
+          view === 'playing_solo' || view === 'playing_room'
             ? 'px-4 pb-6 pt-2 sm:px-10 sm:pb-8'
             : 'items-center justify-center px-4 py-6 sm:px-6'
         }`}
       >
         <div
           className={
-            view === 'playing_solo'
+            view === 'playing_solo' || view === 'playing_room'
               ? 'mx-auto flex w-full max-w-6xl flex-1 flex-col'
               : 'w-full max-w-3xl'
           }
@@ -769,6 +857,16 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
                 </select>
               </div>
 
+              <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border-2 border-[#4a3f94] bg-[#1a1442]/70 p-3.5 text-sm font-semibold text-white">
+                <input
+                  type="checkbox"
+                  checked={teamsEnabled}
+                  onChange={(e) => setTeamsEnabled(e.target.checked)}
+                  className="h-4 w-4 accent-[#ffcf5a]"
+                />
+                <span>Activar equipos automáticos (Equipo Dorado vs Equipo Menta)</span>
+              </label>
+
               <div className="space-y-2">
                 <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#c9c2f0]">
                   <Sliders className="h-3.5 w-3.5" aria-hidden="true" />
@@ -778,9 +876,9 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button type="submit" className="btn-mint text-base">
+                <button type="submit" disabled={creatingRoom} className="btn-mint text-base disabled:opacity-50">
                   <PlusCircle className="h-4 w-4" aria-hidden="true" />
-                  Abrir sala
+                  {creatingRoom ? 'Creando sala…' : 'Abrir sala'}
                 </button>
                 <button
                   type="button"
@@ -843,8 +941,8 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
                 />
               </div>
 
-              <button type="submit" className="btn-gold w-full py-3.5 text-base">
-                Entrar a la sala
+              <button type="submit" disabled={joiningRoom} className="btn-gold w-full py-3.5 text-base disabled:opacity-50">
+                {joiningRoom ? 'Entrando…' : 'Entrar a la sala'}
               </button>
 
               {joinNotice && (
@@ -860,6 +958,20 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
                 </p>
               )}
             </form>
+          )}
+
+          {view === 'playing_room' && activeRoom && (
+            <MilRazonesRoomPlayer
+              role={activeRoom.role}
+              code={activeRoom.code}
+              token={activeRoom.token}
+              joinUrls={activeRoom.joinUrls}
+              initialSnapshot={activeRoom.snapshot}
+              onExit={() => {
+                setActiveRoom(null);
+                setView('menu');
+              }}
+            />
           )}
         </div>
       </div>
