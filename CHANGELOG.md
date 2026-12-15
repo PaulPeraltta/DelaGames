@@ -2,6 +2,16 @@
 
 Todos los cambios relevantes del proyecto se registran aquí.
 
+## [0.3.0-game-engine] - 2026-12-15
+
+### Agregado
+- **Fase 03 (Game Engine + primer juego jugable)**:
+  - Documento rector [GAME_ENGINE.md](./GAME_ENGINE.md) y especificación [docs/games/mil-razones.md](./docs/games/mil-razones.md).
+  - Motor autoritativo agnóstico en servidor (`src/game-engine/runtime.ts`, `scoring.ts`, `session-store.ts`, `adapters.ts`) con idempotencia por `submissionId`, validación de tiempo, token por sesión y garantía de cero filtración de respuestas en fase `activa`.
+  - APIs del motor: `POST /api/game-sessions`, `GET /api/game-sessions/[id]`, `POST /api/game-sessions/[id]/answer`, `/reveal` y `/next`.
+  - Juego **Mil Razones** (`src/games/mil-razones/`) migrado del prototipo legacy con sus 16 desafíos bíblicos, normalización NFD, ronda doble final ×2, portada 2D propia y jugador completo dentro del overlay **Iniciar juego** (`src/components/MilRazonesPlayer.tsx`).
+  - Pruebas automatizadas del motor en `tests/game-engine-runtime.test.ts`.
+
 ## [0.2.0-core-platform] - 2026-12-15
 
 ### Agregado

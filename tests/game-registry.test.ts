@@ -8,10 +8,16 @@ import { gameRegistry } from '@/games/registry';
 import { triviaBiblicaModule } from '@/games/trivia';
 
 describe('Registro de módulos y catálogo (§6 y §9.7)', () => {
-  it('registra los 3 módulos iniciales MVP como borradores con datos de prueba marcados', () => {
+  it('registra Mil Razones (en pruebas) y los 3 módulos MVP en borrador', () => {
     const all = gameRegistry.list(true);
-    expect(all.map((g) => g.slug)).toEqual(['trivia', 'codigo-biblico', 'verdadero-falso']);
-    expect(all.every((g) => g.status === 'borrador' && g.isSampleData)).toBe(true);
+    expect(all.map((g) => g.slug)).toEqual([
+      'mil-razones',
+      'trivia',
+      'codigo-biblico',
+      'verdadero-falso',
+    ]);
+    expect(gameRegistry.getBySlug('mil-razones')?.status).toBe('pruebas');
+    expect(gameRegistry.getBySlug('mil-razones')?.isSampleData).toBe(false);
     expect(gameRegistry.list(false)).toHaveLength(0);
   });
 
@@ -44,6 +50,7 @@ describe('Registro de módulos y catálogo (§6 y §9.7)', () => {
     const games = gameRegistry.list(true);
 
     expect(filterGames(games, { query: 'biblico' }).map((g) => g.slug)).toEqual([
+      'mil-razones',
       'trivia',
       'codigo-biblico',
       'verdadero-falso',
@@ -52,6 +59,7 @@ describe('Registro de módulos y catálogo (§6 y §9.7)', () => {
       'codigo-biblico',
     ]);
     expect(filterGames(games, { duration: 'lt5' }).map((g) => g.slug)).toEqual([
+      'mil-razones',
       'verdadero-falso',
     ]);
     expect(filterGames(games, { difficulty: 'facil' }).map((g) => g.slug)).toEqual([

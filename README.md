@@ -38,6 +38,7 @@ npm run build      # Compilación de producción
 
 - [SPECIFICATION.md](./SPECIFICATION.md) — Especificación maestra del producto
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — Arquitectura modular y decisiones técnicas
+- [GAME_ENGINE.md](./GAME_ENGINE.md) — Contrato rector y ciclo de vida del Game Engine
 - [GAME_DEVELOPMENT.md](./GAME_DEVELOPMENT.md) — Contrato `GameModule` y guía para integrar juegos
 - [SECURITY.md](./SECURITY.md) — Roles, RBAC, RLS, secretos y privacidad
 - [ROADMAP.md](./ROADMAP.md) — Fases y versiones

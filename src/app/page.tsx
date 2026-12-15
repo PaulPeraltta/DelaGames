@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronRight, Sparkles } from 'lucide-react';
 import { GameCard } from '@/components/GameCard';
-import { GameLauncherButton } from '@/components/GameLauncher';
+import { GameDetailsButton, GameLauncherButton } from '@/components/GameLauncher';
 import { getCatalogWithSupabase } from '@/services/catalog';
 import { getCategoriesWithGames } from '@/services/categories';
 
@@ -101,12 +101,7 @@ export default async function HomePage() {
                   label="Iniciar juego"
                   className="btn-gold text-sm"
                 />
-                <Link
-                  href={`/juegos/${spotlight.slug}`}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-[14px] border-2 border-[#4a3f94] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#241c55]"
-                >
-                  Ver detalles
-                </Link>
+                <GameDetailsButton game={spotlight} label="Ver detalles" />
               </>
             )}
           </div>

@@ -201,6 +201,48 @@ body {
   box-shadow: none;
 }
 
+/* Fichas dinámicas a pantalla completa — fórmula fiel a mil_razones.py */
+.mr-tiles {
+  --t: min(12.5vh, calc((100vw - 44px) / var(--n, 9) - 8px), 132px);
+  display: flex;
+  flex-wrap: nowrap;
+  gap: clamp(4px, 0.9vw, 12px);
+  justify-content: center;
+  max-width: 100%;
+}
+
+.mr-tiles.slots {
+  --t: min(9.5vh, calc((100vw - 44px) / var(--n, 9) - 8px), 104px);
+}
+
+.mr-tiles span {
+  width: var(--t);
+  height: calc(var(--t) * 1.16);
+  border-radius: calc(var(--t) * 0.17);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: calc(var(--t) * 0.62);
+  background-color: #ffcf5a;
+  color: #1a1442;
+  box-shadow: 0 calc(var(--t) * 0.06) 0 #b8892a;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.mr-tiles span.gap {
+  background-color: transparent;
+  border: 3px dashed #6b5fc4;
+  box-shadow: none;
+}
+
+.mr-tiles span.fill {
+  background-color: #8ff0d6;
+  color: #1a1442;
+  box-shadow: 0 calc(var(--t) * 0.06) 0 #3fae94;
+}
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

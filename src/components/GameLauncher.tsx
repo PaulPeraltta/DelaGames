@@ -1,22 +1,36 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
+  CheckCircle2,
+  Clock,
+  Maximize2,
+  Minimize2,
   Play,
   PlusCircle,
   QrCode,
+  Shield,
   Sliders,
   User,
   Users,
   X,
 } from 'lucide-react';
+import { MilRazonesPlayer, type MilRazonesSnapshot } from './MilRazonesPlayer';
 import { useSession } from '@/hooks/useSession';
 import type { GameModule } from '@/game-engine/types';
-import { MODALITY_LABELS, type GameModality } from '@/types/domain';
+import {
+  AGE_GROUP_LABELS,
+  CATEGORY_LABELS,
+  DIFFICULTY_LABELS,
+  MODALITY_LABELS,
+  STATUS_LABELS,
+  type GameModality,
+} from '@/types/domain';
 
-type LauncherView = 'menu' | 'individual' | 'create' | 'join';
+type LauncherView = 'menu' | 'individual' | 'playing_solo' | 'create' | 'join';
 
 interface GameLauncherButtonProps {
   game: GameModule;
@@ -43,44 +57,54 @@ export function GameLauncherButton({
   );
 }
 
-interface GameOverlayProps {
-  game: GameModule;
-  onClose: () => void;
+export function GameDetailsButton({
+  game,
+  label = 'Ver detalles',
+  className = 'inline-flex items-center justify-center gap-1.5 rounded-[14px] border-2 border-[#4a3f94] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#241c55]',
+}: GameLauncherButtonProps) {
+  const [stage, setStage] = useState<'closed' | 'modal' | 'playing'>('closed');
+
+  return (
+    <>
+      <button type="button" onClick={() => setStage('modal')} className={className}>
+        {label}
+      </button>
+
+      {stage === 'modal' && (
+        <GameDetailModal
+          game={game}
+          onClose={() => setStage('closed')}
+          onLaunch={() => setStage('playing')}
+        />
+      )}
+
+      {stage === 'playing' && (
+        <GameOverlay game={game} onClose={() => setStage('closed')} />
+      )}
+    </>
+  );
 }
 
-function GameOverlay({ game, onClose }: GameOverlayProps) {
-  const { profile } = useSession();
-  const [view, setView] = useState<LauncherView>('menu');
+interface GameDetailModalProps {
+  game: GameModule;
+  onClose: () => void;
+  onLaunch: () => void;
+}
 
-  const supportsSolo =
-    game.modalities.includes('individual') || game.modalities.includes('practica_libre');
-  const groupModalities = game.modalities.filter(
-    (m) => m !== 'individual' && m !== 'practica_libre',
-  );
-
-  // Estado de configuración compartida (individual y crear sala)
-  const [modality, setModality] = useState<GameModality>(
-    groupModalities[0] ?? game.modalities[0] ?? 'multijugador_competitivo',
-  );
-  const [configValues, setConfigValues] = useState<Record<string, number | boolean | string>>(() =>
-    Object.fromEntries(game.configSchema.map((f) => [f.key, f.defaultValue])),
-  );
-  const [soloNotice, setSoloNotice] = useState<string | null>(null);
-  const [createNotice, setCreateNotice] = useState<string | null>(null);
-
-  // Estado de unirse a sala
-  const [code, setCode] = useState('');
-  const [nickname, setNickname] = useState(profile?.nickname ?? '');
-  const [joinNotice, setJoinNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+/**
+ * Modal de detalle estilo Roblox: se abre por encima de la página actual sin
+ * sacarte de Inicio / Categorías / Juegos. Desde acá tocás "Iniciar juego".
+ */
+export function GameDetailModal({ game, onClose, onLaunch }: GameDetailModalProps) {
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
+      if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
 
@@ -90,14 +114,294 @@ function GameOverlay({ game, onClose }: GameOverlayProps) {
     };
   }, [onClose]);
 
+  if (!mounted) return null;
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Detalles de ${game.name}`}
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-[#0d0924]/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[26px] border-2 border-[var(--line)] bg-[var(--panel)] text-[var(--ink)] shadow-2xl sm:rounded-[26px]"
+      >
+        {/* Portada superior del modal */}
+        <div
+          className={`relative flex min-h-48 flex-col justify-between overflow-hidden bg-gradient-to-br p-5 text-white sm:min-h-56 sm:p-6 ${game.theme.accentClass}`}
+        >
+          {game.coverImage && (
+            <>
+              <Image
+                src={game.coverImage}
+                alt={`Portada de ${game.name}`}
+                fill
+                sizes="(max-width: 672px) 100vw, 672px"
+                className="object-cover object-right"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1a1442] via-[#1a1442]/60 to-[#1a1442]/30"
+              />
+            </>
+          )}
+
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="rounded-full bg-[#1a1442]/80 px-3 py-1 text-xs font-bold text-[#8ff0d6]">
+                {game.theme.mood}
+              </span>
+              {game.isSampleData ? (
+                <span className="rounded-full bg-[#ffcf5a] px-2.5 py-0.5 text-xs font-extrabold text-[#1a1442]">
+                  Beta
+                </span>
+              ) : (
+                <span className="rounded-full bg-[#8ff0d6] px-2.5 py-0.5 text-xs font-extrabold text-[#1a1442]">
+                  Jugable
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar ventana del juego"
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1a1442]/80 text-white transition hover:bg-[#1a1442]"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="relative z-10 mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-semibold text-white/80">
+                {STATUS_LABELS[game.status]} · v{game.version}
+              </p>
+              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{game.name}</h2>
+            </div>
+
+            <button
+              type="button"
+              onClick={onLaunch}
+              className="btn-gold w-full py-3.5 text-base sm:w-auto sm:px-7"
+            >
+              <Play className="h-5 w-5 fill-current" aria-hidden="true" />
+              Iniciar juego
+            </button>
+          </div>
+        </div>
+
+        {/* Contenido scrolleable del modal */}
+        <div className="space-y-5 overflow-y-auto p-5 sm:p-6">
+          {/* Estadísticas rápidas */}
+          <div className="grid grid-cols-3 gap-2.5 text-center text-xs">
+            <div className="rounded-2xl border-2 border-[var(--line)] bg-[var(--dim)]/50 p-2.5">
+              <p className="inline-flex items-center gap-1 font-semibold text-[var(--soft)]">
+                <Clock className="h-3.5 w-3.5 text-[var(--gold2)] dark:text-[var(--gold)]" aria-hidden="true" />
+                Duración
+              </p>
+              <p className="mt-0.5 font-extrabold text-[var(--ink)]">~{game.estimatedMinutes} min</p>
+            </div>
+            <div className="rounded-2xl border-2 border-[var(--line)] bg-[var(--dim)]/50 p-2.5">
+              <p className="inline-flex items-center gap-1 font-semibold text-[var(--soft)]">
+                <Users className="h-3.5 w-3.5 text-[var(--mint2)] dark:text-[var(--mint)]" aria-hidden="true" />
+                Jugadores
+              </p>
+              <p className="mt-0.5 font-extrabold text-[var(--ink)]">
+                {game.minPlayers}–{game.maxPlayers}
+              </p>
+            </div>
+            <div className="rounded-2xl border-2 border-[var(--line)] bg-[var(--dim)]/50 p-2.5">
+              <p className="inline-flex items-center gap-1 font-semibold text-[var(--soft)]">
+                <Shield className="h-3.5 w-3.5 text-[var(--coral)]" aria-hidden="true" />
+                Dificultad
+              </p>
+              <p className="mt-0.5 font-extrabold text-[var(--ink)]">
+                {DIFFICULTY_LABELS[game.difficulty]}
+              </p>
+            </div>
+          </div>
+
+          <p className="text-sm leading-relaxed text-[var(--soft)]">{game.description}</p>
+
+          <div className="space-y-2.5">
+            <h3 className="text-sm font-extrabold text-[var(--ink)]">Cómo se juega</h3>
+            <ol className="space-y-2 text-xs sm:text-sm">
+              {game.instructions.map((step, idx) => (
+                <li key={idx} className="flex items-start gap-2.5">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--gold)] text-xs font-extrabold text-[#1a1442] shadow-[0_2px_0_var(--gold2)]">
+                    {idx + 1}
+                  </span>
+                  <span className="pt-0.5 text-[var(--ink)]">{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5 border-t-2 border-[var(--line)]/50 pt-4">
+            {game.modalities.map((m) => (
+              <span
+                key={m}
+                className="inline-flex items-center gap-1 rounded-full bg-[var(--dim)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)]"
+              >
+                <CheckCircle2 className="h-3 w-3 text-[var(--mint2)] dark:text-[var(--mint)]" aria-hidden="true" />
+                {MODALITY_LABELS[m]}
+              </span>
+            ))}
+            {game.categories.map((cat) => (
+              <span
+                key={cat}
+                className="rounded-full border border-[var(--line)] px-2.5 py-1 text-[11px] font-semibold text-[var(--soft)]"
+              >
+                {CATEGORY_LABELS[cat]}
+              </span>
+            ))}
+            {game.ageGroups.map((age) => (
+              <span
+                key={age}
+                className="rounded-full border border-[var(--line)] px-2.5 py-1 text-[11px] font-semibold text-[var(--soft)]"
+              >
+                {AGE_GROUP_LABELS[age]}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+interface GameOverlayProps {
+  game: GameModule;
+  onClose: () => void;
+}
+
+/**
+ * Escenario a pantalla completa montado en `document.body` (`z-[100]`).
+ * Oculta por completo header, footer y navegación de la plataforma: SOLO el juego.
+ */
+export function GameOverlay({ game, onClose }: GameOverlayProps) {
+  const { profile } = useSession();
+  const [mounted, setMounted] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [view, setView] = useState<LauncherView>('menu');
+  const stageRef = useRef<HTMLDivElement | null>(null);
+
+  const supportsSolo =
+    game.modalities.includes('individual') || game.modalities.includes('practica_libre');
+  const groupModalities = game.modalities.filter(
+    (m) => m !== 'individual' && m !== 'practica_libre',
+  );
+
+  const [modality, setModality] = useState<GameModality>(
+    groupModalities[0] ?? game.modalities[0] ?? 'multijugador_competitivo',
+  );
+  const [configValues, setConfigValues] = useState<Record<string, number | boolean | string>>(() =>
+    Object.fromEntries(game.configSchema.map((f) => [f.key, f.defaultValue])),
+  );
+  const [soloNotice, setSoloNotice] = useState<string | null>(null);
+  const [startingSolo, setStartingSolo] = useState(false);
+  const [activeSolo, setActiveSolo] = useState<{
+    sessionId: string;
+    token: string;
+    snapshot: MilRazonesSnapshot;
+  } | null>(null);
+  const [createNotice, setCreateNotice] = useState<string | null>(null);
+
+  const [code, setCode] = useState('');
+  const [nickname, setNickname] = useState(profile?.nickname ?? '');
+  const [joinNotice, setJoinNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.fullscreenElement) {
+        onClose();
+      }
+    };
+    const onFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('fullscreenchange', onFsChange);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('fullscreenchange', onFsChange);
+      if (document.fullscreenElement) {
+        void document.exitFullscreen().catch(() => {});
+      }
+    };
+  }, [onClose]);
+
+  async function toggleBrowserFullscreen() {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (stageRef.current?.requestFullscreen) {
+        await stageRef.current.requestFullscreen();
+      }
+    } catch {
+      // Algunos navegadores móviles no soportan Fullscreen API; el overlay igual cubre 100dvh.
+    }
+  }
+
+  async function startSoloSession() {
+    if (game.id !== 'mil-razones') {
+      const summary = game.configSchema
+        .map((f) => `${f.label}: ${String(configValues[f.key])}`)
+        .join(' · ');
+      setSoloNotice(
+        `Partida individual configurada para "${game.name}" (${summary}). El adaptador jugable de este módulo se integra en Fase 06.`,
+      );
+      return;
+    }
+
+    setStartingSolo(true);
+    setSoloNotice(null);
+    try {
+      const res = await fetch('/api/game-sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          gameId: game.id,
+          config: configValues,
+        }),
+      });
+      const data = (await res.json()) as {
+        sessionId?: string;
+        token?: string;
+        snapshot?: MilRazonesSnapshot;
+        error?: string;
+      };
+      if (!res.ok || !data.sessionId || !data.token || !data.snapshot) {
+        setSoloNotice(data.error ?? 'No se pudo iniciar la partida.');
+        return;
+      }
+      setActiveSolo({
+        sessionId: data.sessionId,
+        token: data.token,
+        snapshot: data.snapshot,
+      });
+      setView('playing_solo');
+    } catch {
+      setSoloNotice('No se pudo conectar con el servidor para iniciar el juego.');
+    } finally {
+      setStartingSolo(false);
+    }
+  }
+
   function handleStartSolo(e: React.FormEvent) {
     e.preventDefault();
-    const summary = game.configSchema
-      .map((f) => `${f.label}: ${String(configValues[f.key])}`)
-      .join(' · ');
-    setSoloNotice(
-      `Partida individual configurada para "${game.name}" (${summary}). El motor jugable de rondas se activa en Fase 03 (Game Engine).`,
-    );
+    void startSoloSession();
   }
 
   function handleCreateRoom(e: React.FormEvent) {
@@ -205,73 +509,101 @@ function GameOverlay({ game, onClose }: GameOverlayProps) {
     );
   }
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <div
+      ref={stageRef}
       role="dialog"
       aria-modal="true"
-      aria-label={`Ejecutando ${game.name}`}
-      className="fixed inset-0 z-50 flex flex-col bg-[#1a1442] text-white"
+      aria-label={`Jugando ${game.name}`}
+      className="fixed inset-0 z-[100] flex h-dvh w-screen flex-col overflow-hidden bg-[#1a1442] text-white"
     >
-      {/* Barra superior del juego */}
-      <div
-        className={`flex items-center justify-between gap-3 border-b-2 border-[#4a3f94] bg-gradient-to-r px-4 py-3 sm:px-6 ${game.theme.accentClass}`}
-      >
-        <div className="flex items-center gap-3 min-w-0">
+      {/* Fondo atmosférico en menú; en partida activa fondo puro #1a1442 del juego */}
+      {view !== 'playing_solo' && game.coverImage ? (
+        <>
+          <Image
+            src={game.coverImage}
+            alt=""
+            fill
+            sizes="100vw"
+            className="pointer-events-none object-cover opacity-20 blur-[2px]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#1a1442]/85 via-[#1a1442]/85 to-[#1a1442]/95"
+          />
+        </>
+      ) : view !== 'playing_solo' ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-[#4a3f94]/30 blur-3xl"
+        />
+      ) : null}
+
+      {/* Controles flotantes mínimos del juego (sin barra de la plataforma) */}
+      <div className="relative z-20 flex items-center justify-between gap-2 px-4 pt-3.5 sm:px-6 sm:pt-4">
+        <div className="flex items-center gap-2">
           {view !== 'menu' && (
             <button
               type="button"
-              onClick={() => setView('menu')}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#1a1442]/60 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#1a1442]"
+              onClick={() => {
+                setActiveSolo(null);
+                setView('menu');
+              }}
+              className="inline-flex items-center gap-1 rounded-xl border border-[#4a3f94] bg-[#241c55]/90 px-3 py-1.5 text-xs font-bold text-[#c9c2f0] transition hover:bg-[#2b2363] hover:text-white"
             >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Modos
             </button>
           )}
-          <div className="min-w-0">
-            <p className="truncate text-base font-extrabold tracking-tight sm:text-lg">
-              {game.name}
-            </p>
-            <p className="text-[11px] font-semibold text-white/85">
-              DelaGames · {game.theme.mood}
-            </p>
-          </div>
+          <span className="text-xs font-extrabold uppercase tracking-wider text-[#ffcf5a]/90 sm:text-sm">
+            {game.name}
+          </span>
         </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Salir del juego"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#1a1442]/75 px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-[#1a1442] sm:text-sm"
-        >
-          <X className="h-4 w-4 text-[#ff8a6b]" aria-hidden="true" />
-          Salir
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void toggleBrowserFullscreen()}
+            aria-label={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
+            title={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
+            className="hidden h-9 w-9 items-center justify-center rounded-xl border border-[#4a3f94] bg-[#241c55]/90 text-[#c9c2f0] transition hover:bg-[#2b2363] hover:text-white sm:inline-flex"
+          >
+            {isFullscreen ? (
+              <Minimize2 className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Maximize2 className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Salir del juego"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#4a3f94] bg-[#241c55]/90 px-3 py-1.5 text-xs font-extrabold text-white transition hover:border-[#ff8a6b] hover:bg-[#2b2363]"
+          >
+            <X className="h-4 w-4 text-[#ff8a6b]" aria-hidden="true" />
+            Salir
+          </button>
+        </div>
       </div>
 
-      {/* Escenario principal del juego */}
-      <div className="relative flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-8 sm:px-6">
-        {game.coverImage ? (
-          <>
-            <Image
-              src={game.coverImage}
-              alt=""
-              fill
-              sizes="100vw"
-              className="pointer-events-none object-cover opacity-20 blur-[2px]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#1a1442]/85 via-[#1a1442]/80 to-[#1a1442]/95"
-            />
-          </>
-        ) : (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-20 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-[#4a3f94]/30 blur-3xl"
-          />
-        )}
-
-        <div className="relative w-full max-w-3xl">
+      {/* Escenario inmersivo */}
+      <div
+        className={`relative z-10 flex flex-1 flex-col overflow-y-auto ${
+          view === 'playing_solo'
+            ? 'px-4 pb-6 pt-2 sm:px-10 sm:pb-8'
+            : 'items-center justify-center px-4 py-6 sm:px-6'
+        }`}
+      >
+        <div
+          className={
+            view === 'playing_solo'
+              ? 'mx-auto flex w-full max-w-6xl flex-1 flex-col'
+              : 'w-full max-w-3xl'
+          }
+        >
           {view === 'menu' && (
             <div className="space-y-8 text-center">
               <div className="space-y-2">
@@ -365,9 +697,9 @@ function GameOverlay({ game, onClose }: GameOverlayProps) {
               {renderConfigFields('solo')}
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button type="submit" className="btn-gold text-base">
+                <button type="submit" disabled={startingSolo} className="btn-gold text-base disabled:opacity-50">
                   <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                  Comenzar ahora
+                  {startingSolo ? 'Iniciando…' : 'Comenzar ahora'}
                 </button>
                 <button
                   type="button"
@@ -387,6 +719,20 @@ function GameOverlay({ game, onClose }: GameOverlayProps) {
                 </p>
               )}
             </form>
+          )}
+
+          {view === 'playing_solo' && activeSolo && (
+            <MilRazonesPlayer
+              key={activeSolo.sessionId}
+              sessionId={activeSolo.sessionId}
+              token={activeSolo.token}
+              initialSnapshot={activeSolo.snapshot}
+              onPlayAgain={() => void startSoloSession()}
+              onBackToMenu={() => {
+                setActiveSolo(null);
+                setView('menu');
+              }}
+            />
           )}
 
           {view === 'create' && (
@@ -517,6 +863,7 @@ function GameOverlay({ game, onClose }: GameOverlayProps) {
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
