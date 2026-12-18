@@ -11,8 +11,7 @@ import {
   generateId,
   generateSecretToken,
   RoomCapacityError,
-  generateUniqueRoomCode,
-  saveLiveRoom,
+  createRoomRecord,
 } from '@/multiplayer/room-store';
 import { createRateLimiter } from '@/services/feedback';
 import type { GameModality } from '@/types/domain';
@@ -94,9 +93,9 @@ export async function POST(request: Request) {
 
   try {
     const nowMs = Date.now();
-    const code = generateUniqueRoomCode();
     const hostToken = generateSecretToken();
-    const room = createLiveRoom(
+    const room = await createRoomRecord((code) =>
+      createLiveRoom(
       adapter,
       {
         roomId: generateId(),
@@ -112,9 +111,9 @@ export async function POST(request: Request) {
             : {},
       },
       nowMs,
-    );
+    ));
 
-    saveLiveRoom(room);
+    const code = room.code;
     const snapshot = getLiveRoomSnapshot(room, adapter, { role: 'host' }, nowMs);
     const joinUrls = buildJoinOrigins(request).map((o) => `${o}/unirse?code=${code}`);
 

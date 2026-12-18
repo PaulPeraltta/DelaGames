@@ -11,6 +11,13 @@ Todos los cambios relevantes del proyecto se registran aquí.
 - **Decisión de diseño:** la ventana de detalle del juego pasa a ser una vista rápida (sin "Cómo se juega" ni etiquetas largas) con enlace a la ficha completa, que conserva todo el detalle.
 - **Decisión de diseño:** quien llega sin sesión (por ejemplo, con un QR) pasa por la pantalla **"Antes de entrar"** (apodo y avatar de invitado, o iniciar sesión / crear cuenta) antes de abrir el juego, conservando el destino y el código.
 
+### Seguridad y robustez (auditoría de las fases 01-04)
+- **Estado en vivo en Supabase:** las salas y partidas ya no viven solo en la memoria del servidor. Nuevo almacén con control de versión (`src/storage/`) y tabla `live_state` (migración `0002_live_state.sql`, RLS sin políticas, solo accesible con la clave de servicio). Sin `SUPABASE_SERVICE_ROLE_KEY` se mantiene el modo memoria. Pruebas con un Supabase simulado; **sin probar aún contra un proyecto real**.
+- Límite de uso al crear salas (10 por 10 min) y partidas individuales (30 por 10 min) por IP.
+- Los almacenes ya no desalojan salas ni sesiones en curso al llenarse: rechazan la nueva con 503.
+- Encabezados de seguridad (CSP, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, HSTS en producción).
+- Los reproductores de Mil Razones se cargan bajo demanda; la consulta de la sala es adaptativa (500 ms en partida, 1 s en espera, 4 s con la pestaña oculta, con retroceso si falla).
+
 ### Agregado
 - **Conformidad de juegos:** un juego no se puede jugar hasta cumplir el checklist de 13 ítems (`src/game-engine/conformance.ts`), con bloqueo en servidor, interfaz y pruebas (`tests/game-conformance.test.ts`).
 

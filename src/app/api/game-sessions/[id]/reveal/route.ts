@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getEngineAdapter } from '@/game-engine/adapters';
-import { revealEngineRound } from '@/game-engine/runtime';
-import { loadEngineSession } from '@/game-engine/session-store';
+import { GameEngineError, revealEngineRound } from '@/game-engine/runtime';
+import { mutateEngineSession } from '@/game-engine/session-store';
+import { StateConflictError } from '@/storage/mutate';
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -10,17 +11,24 @@ interface RouteContext {
 export async function POST(request: Request, context: RouteContext) {
   const { id } = await context.params;
   const token = request.headers.get('x-session-token');
-  const session = loadEngineSession(id, token);
 
-  if (!session) {
-    return NextResponse.json({ error: 'Sesión no encontrada o expirada.' }, { status: 404 });
+  try {
+    const out = await mutateEngineSession(id, token, (session) => {
+      const adapter = getEngineAdapter(session.gameId);
+      if (!adapter) throw new GameEngineError('Adaptador no disponible.', 500);
+      return revealEngineRound(session, adapter, Date.now());
+    });
+    if (!out) {
+      return NextResponse.json({ error: 'Sesión no encontrada o expirada.' }, { status: 404 });
+    }
+    return NextResponse.json({ snapshot: out.result }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch (err) {
+    if (err instanceof GameEngineError) {
+      return NextResponse.json({ error: err.message }, { status: err.statusCode });
+    }
+    if (err instanceof StateConflictError) {
+      return NextResponse.json({ error: err.message }, { status: 503, headers: { 'Retry-After': '1' } });
+    }
+    return NextResponse.json({ error: 'No se pudo revelar la ronda.' }, { status: 500 });
   }
-
-  const adapter = getEngineAdapter(session.gameId);
-  if (!adapter) {
-    return NextResponse.json({ error: 'Adaptador no disponible.' }, { status: 500 });
-  }
-
-  const snapshot = revealEngineRound(session, adapter, Date.now());
-  return NextResponse.json({ snapshot }, { headers: { 'Cache-Control': 'no-store' } });
 }

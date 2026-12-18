@@ -43,7 +43,9 @@
 
 - **Producción / staging**: PostgreSQL gestionado en Supabase con Row Level Security (RLS) activado en todas las tablas.
 - **Desarrollo sin credenciales**: si `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` no están configuradas en `.env.local`, la plataforma arranca en modo local usando el registro de módulos y **datos de prueba claramente etiquetados** (`DEMO`), sin simular multijugador falso ni exponer secretos.
-- **Conexión remota**: ver [docs/SUPABASE_SETUP.md](./SUPABASE_SETUP.md).
+- **Estado en vivo (salas y partidas)**: se guarda a través de un almacén con control de versión (`src/storage/`). Con `SUPABASE_SERVICE_ROLE_KEY` usa la tabla `live_state` (migración 0002): sobrevive a reinicios y funciona con varias instancias. Sin ella usa memoria del servidor (solo desarrollo o una instancia). Las escrituras son optimistas (compare-and-set por versión, con reintento), de modo que dos jugadores que responden a la vez en instancias distintas no se pisan.
+- **Límites de uso** (`createRateLimiter`): siguen siendo por instancia y en memoria; con varias instancias el tope real se multiplica. Pendiente moverlos al mismo almacén.
+- **Conexión remota**: ver [SUPABASE_SETUP.md](./SUPABASE_SETUP.md).
 
 ## 4. Decisiones técnicas registradas (Fase 01)
 

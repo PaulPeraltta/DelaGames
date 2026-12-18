@@ -1,6 +1,6 @@
 import QRCode from 'qrcode';
 import { NextResponse } from 'next/server';
-import { getLiveRoomByCode } from '@/multiplayer/room-store';
+import { loadRoom } from '@/multiplayer/room-store';
 
 interface RouteContext {
   params: Promise<{ code: string }>;
@@ -11,7 +11,7 @@ interface RouteContext {
  */
 export async function GET(request: Request, context: RouteContext) {
   const { code } = await context.params;
-  const room = getLiveRoomByCode(code);
+  const room = await loadRoom(code);
   if (!room) {
     return NextResponse.json({ error: 'Sala no encontrada.' }, { status: 404 });
   }

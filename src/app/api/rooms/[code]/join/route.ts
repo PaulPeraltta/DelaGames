@@ -8,8 +8,9 @@ import {
 import {
   generateId,
   generateSecretToken,
-  getLiveRoomByCode,
+  mutateRoom,
 } from '@/multiplayer/room-store';
+import { roomErrorResponse } from '@/multiplayer/http';
 import { createRateLimiter } from '@/services/feedback';
 import { getClientKey } from '@/utils/client-key';
 
@@ -32,18 +33,6 @@ export async function POST(request: Request, context: RouteContext) {
   }
 
   const { code } = await context.params;
-  const room = getLiveRoomByCode(code);
-  if (!room) {
-    return NextResponse.json(
-      { error: 'No existe ninguna sala activa con ese código.' },
-      { status: 404 },
-    );
-  }
-
-  const adapter = getEngineAdapter(room.gameId);
-  if (!adapter) {
-    return NextResponse.json({ error: 'Adaptador no disponible.' }, { status: 500 });
-  }
 
   let body: unknown;
   try {
@@ -59,35 +48,40 @@ export async function POST(request: Request, context: RouteContext) {
   const input = body as Record<string, unknown>;
   try {
     const nowMs = Date.now();
-    const participantId = generateId();
     const playerToken = generateSecretToken();
-    const participant = joinLiveRoom(
-      room,
-      {
-        participantId,
-        playerToken,
-        nickname: typeof input.nickname === 'string' ? input.nickname : '',
-        avatarKey: typeof input.avatarKey === 'string' ? input.avatarKey : undefined,
-        teamId: typeof input.teamId === 'string' ? input.teamId : undefined,
-      },
-      nowMs,
-    );
-
-    const snapshot = getLiveRoomSnapshot(
-      room,
-      adapter,
-      { role: 'player', participantId: participant.participantId },
-      nowMs,
-    );
-
+    const out = await mutateRoom(code, (room) => {
+      const adapter = getEngineAdapter(room.gameId);
+      if (!adapter) throw new RoomError('Adaptador no disponible.', 500);
+      const participant = joinLiveRoom(
+        room,
+        {
+          participantId: generateId(),
+          playerToken,
+          nickname: typeof input.nickname === 'string' ? input.nickname : '',
+          avatarKey: typeof input.avatarKey === 'string' ? input.avatarKey : undefined,
+          teamId: typeof input.teamId === 'string' ? input.teamId : undefined,
+        },
+        nowMs,
+      );
+      const snapshot = getLiveRoomSnapshot(
+        room,
+        adapter,
+        { role: 'player', participantId: participant.participantId },
+        nowMs,
+      );
+      return { participantId: participant.participantId, snapshot };
+    });
+    if (!out) {
+      return NextResponse.json(
+        { error: 'No existe ninguna sala activa con ese código.' },
+        { status: 404 },
+      );
+    }
     return NextResponse.json(
-      { participantId: participant.participantId, playerToken, snapshot },
+      { participantId: out.result.participantId, playerToken, snapshot: out.result.snapshot },
       { status: 201, headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (err) {
-    if (err instanceof RoomError) {
-      return NextResponse.json({ error: err.message }, { status: err.statusCode });
-    }
-    return NextResponse.json({ error: 'No se pudo ingresar a la sala.' }, { status: 500 });
+    return roomErrorResponse(err, 'No se pudo ingresar a la sala.');
   }
 }

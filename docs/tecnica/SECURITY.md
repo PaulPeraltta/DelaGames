@@ -15,6 +15,7 @@
 - **Separación cliente/servidor**:
   - Solo `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` son públicas (protegidas por RLS).
   - `SUPABASE_SERVICE_ROLE_KEY` y `AI_API_KEY` son estrictamente de servidor; nunca deben importarse en componentes marcados con `'use client'`.
+  - **Uso permitido de la clave de servicio:** únicamente `src/services/supabase/admin.ts`, para la tabla `public.live_state` (salas y partidas en vivo). Esa tabla guarda respuestas correctas y tokens, por eso tiene RLS activado **sin políticas** y sin permisos para `anon` ni `authenticated`: ningún usuario puede leerla. El resto de la aplicación usa el cliente con sesión del usuario y RLS (`services/supabase/server.ts`).
 - **IA auxiliar desactivada por defecto**: `AI_ASSIST_ENABLED=false`. Ninguna IA puede aprobar publicaciones públicas automáticamente.
 
 ## 3. Privacidad por defecto y protección de menores

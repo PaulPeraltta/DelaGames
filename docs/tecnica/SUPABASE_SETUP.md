@@ -19,7 +19,8 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 NEXT_PUBLIC_SUPABASE_URL=https://TU-PROYECTO.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=tu_anon_public_key
 
-# Opcional (solo para scripts/rutas de servidor administrativas; NUNCA en cliente)
+# Solo servidor (NUNCA en cliente). Necesaria para guardar salas y partidas en vivo
+# en Supabase (migración 0002). Sin ella, las salas viven en memoria del servidor.
 SUPABASE_SERVICE_ROLE_KEY=tu_service_role_key
 ```
 
@@ -32,6 +33,7 @@ Podés aplicarla de cualquiera de estas dos formas:
 - **Opción A (SQL Editor en Supabase Dashboard):**
   1. Abrí **SQL Editor → New query**.
   2. Pegá el contenido completo de `supabase/migrations/0001_foundation.sql` y ejecutalo.
+  2. bis. Repetí lo mismo con `supabase/migrations/0002_live_state.sql` (tabla del estado en vivo de salas y partidas).
   3. *(Solo en entorno de desarrollo, nunca en producción)*: si querés cargar categorías y juegos de ejemplo en BD, ejecutá `supabase/seed/dev_seed.sql`.
 
 - **Opción B (Supabase CLI):**

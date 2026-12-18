@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     const nowMs = Date.now();
     const sessionId = createSessionId();
     const session = createEngineSession(adapter, { sessionId, rawConfig }, nowMs);
-    const token = saveEngineSession(session);
+    const token = await saveEngineSession(session);
     const snapshot = getEngineSnapshot(session, adapter, nowMs);
 
     return NextResponse.json({ sessionId, token, snapshot }, { status: 201 });

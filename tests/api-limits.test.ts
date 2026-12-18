@@ -1,25 +1,26 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { POST as createGameSession } from '@/app/api/game-sessions/route';
 import { POST as createRoom } from '@/app/api/rooms/route';
 import type { EngineSession } from '@/game-engine/runtime';
 import { SessionCapacityError, saveEngineSession } from '@/game-engine/session-store';
+import { createMemoryStateStore, setStateStoreForTests } from '@/storage/state-store';
+import { serializeState } from '@/storage/serialize';
 import type { LiveRoom } from '@/multiplayer/room-engine';
-import {
-  RoomCapacityError,
-  generateUniqueRoomCode,
-  saveLiveRoom,
-} from '@/multiplayer/room-store';
+import { RoomCapacityError, createRoomRecord } from '@/multiplayer/room-store';
 import { createRateLimiter } from '@/services/feedback';
 import { getClientKey } from '@/utils/client-key';
 
-const g = globalThis as typeof globalThis & {
-  __delagamesLiveRooms?: Map<string, LiveRoom>;
-  __delagamesEngineSessions?: Map<string, unknown>;
-};
+let store = createMemoryStateStore();
+let clock = Date.now();
+
+beforeEach(() => {
+  clock = Date.now();
+  store = createMemoryStateStore(() => clock);
+  setStateStoreForTests(store);
+});
 
 afterEach(() => {
-  g.__delagamesLiveRooms?.clear();
-  g.__delagamesEngineSessions?.clear();
+  setStateStoreForTests(null);
 });
 
 function post(url: string, ip: string, body: unknown = { gameId: 'inexistente' }) {
@@ -78,34 +79,35 @@ describe('creación de salas y partidas', () => {
 });
 
 describe('capacidad sin desalojar partidas en curso', () => {
-  it('con 150 salas activas no crea más ni borra las existentes', () => {
-    for (let i = 0; i < 150; i++) {
-      saveLiveRoom({
-        code: String(100000 + i),
-        state: 'partida',
-        updatedAtMs: Date.now(),
-      } as unknown as LiveRoom);
+  const fakeRoom = (code: string, state = 'partida') =>
+    ({ code, state, updatedAtMs: Date.now(), participants: new Map() }) as unknown as LiveRoom;
+
+  async function fillRooms(n: number) {
+    for (let i = 0; i < n; i++) {
+      await store.insert('room', String(100000 + i), serializeState(fakeRoom(String(100000 + i))), clock + 3_600_000);
     }
-    expect(() => generateUniqueRoomCode()).toThrow(RoomCapacityError);
-    expect(g.__delagamesLiveRooms?.size).toBe(150);
+  }
+
+  it('con 150 salas activas no crea más ni borra las existentes', async () => {
+    await fillRooms(150);
+    await expect(createRoomRecord((code) => fakeRoom(code))).rejects.toThrow(RoomCapacityError);
+    expect(await store.count('room')).toBe(150);
   });
 
-  it('una sala finalizada hace más de 10 minutos libera su lugar', () => {
-    for (let i = 0; i < 150; i++) {
-      saveLiveRoom({
-        code: String(100000 + i),
-        state: i === 0 ? 'finalizada' : 'partida',
-        updatedAtMs: i === 0 ? Date.now() - 11 * 60 * 1000 : Date.now(),
-      } as unknown as LiveRoom);
-    }
-    expect(() => generateUniqueRoomCode()).not.toThrow();
+  it('una sala vencida libera su lugar', async () => {
+    await store.insert('room', '999999', serializeState(fakeRoom('999999')), clock + 1000);
+    await fillRooms(149);
+    clock += 2000; // la sala de 1 s venció
+    const room = await createRoomRecord((code) => fakeRoom(code));
+    expect(room.code).toMatch(/^\d{6}$/);
+    expect(await store.count('room')).toBe(150);
   });
 
-  it('con 200 sesiones activas no crea más ni borra las existentes', () => {
+  it('con 200 sesiones activas no crea más ni borra las existentes', async () => {
     const fake = (i: number) =>
       ({ sessionId: `s${i}`, updatedAtMs: Date.now() }) as unknown as EngineSession;
-    for (let i = 0; i < 200; i++) saveEngineSession(fake(i));
-    expect(() => saveEngineSession(fake(999))).toThrow(SessionCapacityError);
-    expect(g.__delagamesEngineSessions?.size).toBe(200);
+    for (let i = 0; i < 200; i++) await saveEngineSession(fake(i));
+    await expect(saveEngineSession(fake(999))).rejects.toThrow(SessionCapacityError);
+    expect(await store.count('session')).toBe(200);
   });
 });

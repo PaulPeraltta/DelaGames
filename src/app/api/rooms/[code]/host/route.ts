@@ -6,7 +6,8 @@ import {
   getLiveRoomSnapshot,
   type HostAction,
 } from '@/multiplayer/room-engine';
-import { getLiveRoomByCode, safeCompareToken } from '@/multiplayer/room-store';
+import { roomErrorResponse } from '@/multiplayer/http';
+import { mutateRoom, safeCompareToken } from '@/multiplayer/room-store';
 
 const SIMPLE_ACTIONS = new Set([
   'start',
@@ -27,23 +28,7 @@ interface RouteContext {
 
 export async function POST(request: Request, context: RouteContext) {
   const { code } = await context.params;
-  const room = getLiveRoomByCode(code);
-  if (!room) {
-    return NextResponse.json({ error: 'Sala no encontrada.' }, { status: 404 });
-  }
-
   const hostToken = request.headers.get('x-host-token');
-  if (!safeCompareToken(room.hostToken, hostToken)) {
-    return NextResponse.json(
-      { error: 'No tenés autorización de anfitrión para esta sala.' },
-      { status: 403 },
-    );
-  }
-
-  const adapter = getEngineAdapter(room.gameId);
-  if (!adapter) {
-    return NextResponse.json({ error: 'Adaptador no disponible.' }, { status: 500 });
-  }
 
   let body: unknown;
   try {
@@ -74,13 +59,20 @@ export async function POST(request: Request, context: RouteContext) {
 
   try {
     const nowMs = Date.now();
-    applyHostAction(room, adapter, command, nowMs);
-    const snapshot = getLiveRoomSnapshot(room, adapter, { role: 'host' }, nowMs);
-    return NextResponse.json({ ok: true, snapshot }, { headers: { 'Cache-Control': 'no-store' } });
-  } catch (err) {
-    if (err instanceof RoomError) {
-      return NextResponse.json({ error: err.message }, { status: err.statusCode });
+    const out = await mutateRoom(code, (room) => {
+      if (!safeCompareToken(room.hostToken, hostToken)) {
+        throw new RoomError('No tenés autorización de anfitrión para esta sala.', 403);
+      }
+      const adapter = getEngineAdapter(room.gameId);
+      if (!adapter) throw new RoomError('Adaptador no disponible.', 500);
+      applyHostAction(room, adapter, command, nowMs);
+      return getLiveRoomSnapshot(room, adapter, { role: 'host' }, nowMs);
+    });
+    if (!out) {
+      return NextResponse.json({ error: 'Sala no encontrada.' }, { status: 404 });
     }
-    return NextResponse.json({ error: 'No se pudo ejecutar la acción.' }, { status: 500 });
+    return NextResponse.json({ ok: true, snapshot: out.result }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch (err) {
+    return roomErrorResponse(err, 'No se pudo ejecutar la acción.');
   }
 }

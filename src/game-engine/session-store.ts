@@ -1,4 +1,7 @@
 import crypto from 'node:crypto';
+import { mutateRecord, readRecord } from '@/storage/mutate';
+import { getStateStore } from '@/storage/state-store';
+import { serializeState } from '@/storage/serialize';
 import type { EngineSession } from './runtime';
 
 interface StoredSession {
@@ -17,51 +20,69 @@ export class SessionCapacityError extends Error {
   }
 }
 
-const globalStore = globalThis as typeof globalThis & {
-  __delagamesEngineSessions?: Map<string, StoredSession>;
-};
-
-function getMap(): Map<string, StoredSession> {
-  if (!globalStore.__delagamesEngineSessions) {
-    globalStore.__delagamesEngineSessions = new Map();
-  }
-  return globalStore.__delagamesEngineSessions;
-}
-
-function purgeExpired(nowMs = Date.now()): void {
-  const map = getMap();
-  for (const [id, entry] of map.entries()) {
-    if (nowMs - entry.session.updatedAtMs > SESSION_TTL_MS) {
-      map.delete(id);
-    }
-  }
-}
-
 export function createSessionId(): string {
   return crypto.randomBytes(12).toString('base64url');
 }
 
-export function saveEngineSession(session: EngineSession): string {
-  purgeExpired();
-  if (getMap().size >= MAX_SESSIONS && !getMap().has(session.sessionId)) {
+/** Guarda una sesión nueva y devuelve su token secreto. */
+export async function saveEngineSession(session: EngineSession): Promise<string> {
+  const store = getStateStore();
+  await store.purgeExpired('session');
+  if ((await store.count('session')) >= MAX_SESSIONS) {
     throw new SessionCapacityError();
   }
   const token = crypto.randomBytes(24).toString('base64url');
-  getMap().set(session.sessionId, { token, session });
+  const entry: StoredSession = { token, session };
+  const created = await store.insert(
+    'session',
+    session.sessionId,
+    serializeState(entry),
+    Date.now() + SESSION_TTL_MS,
+  );
+  if (!created) throw new Error('El identificador de sesión ya existe.');
   return token;
 }
 
-export function loadEngineSession(sessionId: string, providedToken: string | null): EngineSession | null {
-  purgeExpired();
-  if (!providedToken) return null;
+function tokenMatches(expected: string, provided: string | null): boolean {
+  if (!provided) return false;
+  const a = Buffer.from(expected, 'utf8');
+  const b = Buffer.from(provided, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
 
-  const entry = getMap().get(sessionId);
-  if (!entry) return null;
-
-  const expectedBuf = Buffer.from(entry.token, 'utf8');
-  const providedBuf = Buffer.from(providedToken, 'utf8');
-  if (expectedBuf.length !== providedBuf.length) return null;
-  if (!crypto.timingSafeEqual(expectedBuf, providedBuf)) return null;
-
+/** Lectura sin efectos. Devuelve null si no existe, venció o el token no coincide. */
+export async function loadEngineSession(
+  sessionId: string,
+  providedToken: string | null,
+): Promise<EngineSession | null> {
+  const entry = await readRecord<StoredSession>('session', sessionId);
+  if (!entry || !tokenMatches(entry.token, providedToken)) return null;
   return entry.session;
+}
+
+/**
+ * Aplica `fn` a la sesión y la guarda si cambió (con control de versión). Devuelve null si
+ * la sesión no existe, venció o el token no coincide.
+ */
+export async function mutateEngineSession<R>(
+  sessionId: string,
+  providedToken: string | null,
+  fn: (session: EngineSession) => R,
+): Promise<{ result: R } | null> {
+  let authorized = true;
+  const out = await mutateRecord<StoredSession, R | undefined>(
+    'session',
+    sessionId,
+    (entry) => {
+      if (!tokenMatches(entry.token, providedToken)) {
+        authorized = false;
+        return undefined;
+      }
+      return fn(entry.session);
+    },
+    { expiresAtMs: () => Date.now() + SESSION_TTL_MS },
+  );
+  if (!out || !authorized) return null;
+  return { result: out.result as R };
 }

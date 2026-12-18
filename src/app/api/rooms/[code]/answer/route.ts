@@ -5,7 +5,8 @@ import {
   getLiveRoomSnapshot,
   submitLiveRoomAnswer,
 } from '@/multiplayer/room-engine';
-import { findParticipantByToken, getLiveRoomByCode } from '@/multiplayer/room-store';
+import { roomErrorResponse } from '@/multiplayer/http';
+import { findParticipantByToken, mutateRoom } from '@/multiplayer/room-store';
 
 interface RouteContext {
   params: Promise<{ code: string }>;
@@ -13,21 +14,7 @@ interface RouteContext {
 
 export async function POST(request: Request, context: RouteContext) {
   const { code } = await context.params;
-  const room = getLiveRoomByCode(code);
-  if (!room) {
-    return NextResponse.json({ error: 'Sala no encontrada.' }, { status: 404 });
-  }
-
   const playerToken = request.headers.get('x-player-token');
-  const participantId = findParticipantByToken(room, playerToken);
-  if (!participantId) {
-    return NextResponse.json({ error: 'Sesión de jugador inválida.' }, { status: 403 });
-  }
-
-  const adapter = getEngineAdapter(room.gameId);
-  if (!adapter) {
-    return NextResponse.json({ error: 'Adaptador no disponible.' }, { status: 500 });
-  }
 
   let body: unknown;
   try {
@@ -49,26 +36,28 @@ export async function POST(request: Request, context: RouteContext) {
 
   try {
     const nowMs = Date.now();
-    const out = submitLiveRoomAnswer(
-      room,
-      adapter,
-      { participantId, roundId, submissionId, payload: input.payload },
-      nowMs,
-    );
-    const snapshot = getLiveRoomSnapshot(
-      room,
-      adapter,
-      { role: 'player', participantId },
-      nowMs,
-    );
+    const out = await mutateRoom(code, (room) => {
+      const participantId = findParticipantByToken(room, playerToken);
+      if (!participantId) throw new RoomError('Sesión de jugador inválida.', 403);
+      const adapter = getEngineAdapter(room.gameId);
+      if (!adapter) throw new RoomError('Adaptador no disponible.', 500);
+      const submitted = submitLiveRoomAnswer(
+        room,
+        adapter,
+        { participantId, roundId, submissionId, payload: input.payload },
+        nowMs,
+      );
+      const snapshot = getLiveRoomSnapshot(room, adapter, { role: 'player', participantId }, nowMs);
+      return { idempotentReplay: submitted.idempotentReplay, snapshot };
+    });
+    if (!out) {
+      return NextResponse.json({ error: 'Sala no encontrada.' }, { status: 404 });
+    }
     return NextResponse.json(
-      { ok: true, idempotentReplay: out.idempotentReplay, snapshot },
+      { ok: true, idempotentReplay: out.result.idempotentReplay, snapshot: out.result.snapshot },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (err) {
-    if (err instanceof RoomError) {
-      return NextResponse.json({ error: err.message }, { status: err.statusCode });
-    }
-    return NextResponse.json({ error: 'No se pudo procesar tu respuesta.' }, { status: 500 });
+    return roomErrorResponse(err, 'No se pudo procesar tu respuesta.');
   }
 }
