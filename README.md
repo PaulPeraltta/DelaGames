@@ -48,6 +48,7 @@ npm run build      # Compilación de producción
 
 **Diseño** (`docs/diseno/`)
 - [DESIGN_INVENTORY.md](./docs/diseno/DESIGN_INVENTORY.md) — Inventario de pantallas, modales y flujos (referencia para diseño)
+- [PLAN_IMPLEMENTACION.md](./docs/diseno/PLAN_IMPLEMENTACION.md) — Plan por etapas para llevar el diseño aprobado al código
 
 **Juegos** (`docs/juegos/`)
 - [docs/juegos/](./docs/juegos/README.md) — Desarrollo de juegos: contrato `GameModule`, motor, pantalla de entrada, seguridad y checklist de conformidad (un juego no se puede jugar hasta cumplirlo)
