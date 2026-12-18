@@ -10,10 +10,18 @@ import {
 import {
   generateId,
   generateSecretToken,
+  RoomCapacityError,
   generateUniqueRoomCode,
   saveLiveRoom,
 } from '@/multiplayer/room-store';
+import { createRateLimiter } from '@/services/feedback';
 import type { GameModality } from '@/types/domain';
+import { getClientKey } from '@/utils/client-key';
+
+const createRoomLimiter = createRateLimiter({
+  maxRequests: 10,
+  windowMs: 10 * 60 * 1000, // 10 salas cada 10 minutos por IP
+});
 
 function detectLanOrigins(port: string): string[] {
   const origins: string[] = [];
@@ -49,6 +57,14 @@ function buildJoinOrigins(request: Request): string[] {
 }
 
 export async function POST(request: Request) {
+  const limit = createRoomLimiter.check(getClientKey(request));
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: `Creaste muchas salas seguidas. Esperá ${limit.retryAfterSeconds} s.` },
+      { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -107,6 +123,12 @@ export async function POST(request: Request) {
       { status: 201, headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (err) {
+    if (err instanceof RoomCapacityError) {
+      return NextResponse.json(
+        { error: err.message },
+        { status: 503, headers: { 'Retry-After': '60' } },
+      );
+    }
     if (err instanceof RoomError) {
       return NextResponse.json({ error: err.message }, { status: err.statusCode });
     }

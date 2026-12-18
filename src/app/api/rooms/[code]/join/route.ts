@@ -11,6 +11,7 @@ import {
   getLiveRoomByCode,
 } from '@/multiplayer/room-store';
 import { createRateLimiter } from '@/services/feedback';
+import { getClientKey } from '@/utils/client-key';
 
 const joinLimiter = createRateLimiter({
   maxRequests: 20,
@@ -22,11 +23,7 @@ interface RouteContext {
 }
 
 export async function POST(request: Request, context: RouteContext) {
-  const ip =
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip')?.trim() ||
-    'local';
-  const limit = joinLimiter.check(ip);
+  const limit = joinLimiter.check(getClientKey(request));
   if (!limit.allowed) {
     return NextResponse.json(
       { error: `Demasiados intentos. Esperá ${limit.retryAfterSeconds} s.` },

@@ -6,9 +6,24 @@ import {
   createEngineSession,
   getEngineSnapshot,
 } from '@/game-engine/runtime';
-import { createSessionId, saveEngineSession } from '@/game-engine/session-store';
+import { SessionCapacityError, createSessionId, saveEngineSession } from '@/game-engine/session-store';
+import { createRateLimiter } from '@/services/feedback';
+import { getClientKey } from '@/utils/client-key';
+
+const createSessionLimiter = createRateLimiter({
+  maxRequests: 30,
+  windowMs: 10 * 60 * 1000, // 30 partidas individuales cada 10 minutos por IP
+});
 
 export async function POST(request: Request) {
+  const limit = createSessionLimiter.check(getClientKey(request));
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: `Iniciaste muchas partidas seguidas. Esperá ${limit.retryAfterSeconds} s.` },
+      { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -50,6 +65,12 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ sessionId, token, snapshot }, { status: 201 });
   } catch (err) {
+    if (err instanceof SessionCapacityError) {
+      return NextResponse.json(
+        { error: err.message },
+        { status: 503, headers: { 'Retry-After': '60' } },
+      );
+    }
     if (err instanceof GameEngineError) {
       return NextResponse.json({ error: err.message }, { status: err.statusCode });
     }

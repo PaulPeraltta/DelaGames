@@ -7,7 +7,7 @@ Todos los cambios relevantes del proyecto se registran aquí.
 ### Cambiado
 - **Documentación de desarrollo de juegos reunida en `docs/juegos/`** (índice, contrato `GameModule`, motor, pantalla de entrada y estética, seguridad, checklist de conformidad, plantilla y catálogo). Se movieron `GAME_DEVELOPMENT.md`, `GAME_ENGINE.md` y `docs/games/mil-razones.md`.
 - **Decisión de diseño:** los modos de juego (Individual, Crear sala, Unirse) viven dentro de cada juego, con su estética propia; "Iniciar juego" abre el juego directamente.
-- **Decisión de diseño:** no hay lista de salas abiertas; los juegos que lo soporten ofrecen **Encontrar rival** (emparejamiento), pendiente de definir por seguridad con menores. El juego ya no pide apodo ni avatar: los toma de la sesión. `/unirse` queda como puerta técnica solo con el código.
+- **Decisión de diseño:** no hay lista de salas abiertas; los juegos que lo soporten ofrecen **Encontrar rival** (emparejamiento). Sin chat ni mensajes no hay riesgo actual; se revisa la seguridad con menores cuando existan Amigos y mensajes. El juego ya no pide apodo ni avatar: los toma de la sesión. `/unirse` queda como puerta técnica solo con el código.
 - **Decisión de diseño:** la ventana de detalle del juego pasa a ser una vista rápida (sin "Cómo se juega" ni etiquetas largas) con enlace a la ficha completa, que conserva todo el detalle.
 - **Decisión de diseño:** quien llega sin sesión (por ejemplo, con un QR) pasa por la pantalla **"Antes de entrar"** (apodo y avatar de invitado, o iniciar sesión / crear cuenta) antes de abrir el juego, conservando el destino y el código.
 

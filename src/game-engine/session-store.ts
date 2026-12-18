@@ -9,6 +9,14 @@ interface StoredSession {
 const SESSION_TTL_MS = 30 * 60 * 1000;
 const MAX_SESSIONS = 200;
 
+/** Se alcanzó el máximo de sesiones activas; no se desaloja ninguna sesión en curso. */
+export class SessionCapacityError extends Error {
+  constructor() {
+    super('Hay demasiadas partidas en curso en este momento. Probá de nuevo en unos minutos.');
+    this.name = 'SessionCapacityError';
+  }
+}
+
 const globalStore = globalThis as typeof globalThis & {
   __delagamesEngineSessions?: Map<string, StoredSession>;
 };
@@ -27,14 +35,6 @@ function purgeExpired(nowMs = Date.now()): void {
       map.delete(id);
     }
   }
-  if (map.size > MAX_SESSIONS) {
-    const oldest = [...map.entries()]
-      .sort((a, b) => a[1].session.updatedAtMs - b[1].session.updatedAtMs)
-      .slice(0, map.size - MAX_SESSIONS);
-    for (const [id] of oldest) {
-      map.delete(id);
-    }
-  }
 }
 
 export function createSessionId(): string {
@@ -43,6 +43,9 @@ export function createSessionId(): string {
 
 export function saveEngineSession(session: EngineSession): string {
   purgeExpired();
+  if (getMap().size >= MAX_SESSIONS && !getMap().has(session.sessionId)) {
+    throw new SessionCapacityError();
+  }
   const token = crypto.randomBytes(24).toString('base64url');
   getMap().set(session.sessionId, { token, session });
   return token;

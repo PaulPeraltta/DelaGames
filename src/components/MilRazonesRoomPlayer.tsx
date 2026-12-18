@@ -141,7 +141,7 @@ export function MilRazonesRoomPlayer({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const confettiRef = useRef<HTMLCanvasElement | null>(null);
 
-  const fetchSnapshot = useCallback(async () => {
+  const fetchSnapshot = useCallback(async (): Promise<boolean> => {
     const seq = ++reqSeqRef.current;
     const ac = new AbortController();
     const to = window.setTimeout(() => ac.abort(), 4000);
@@ -156,7 +156,7 @@ export function MilRazonesRoomPlayer({
       });
       if (res.status === 404) {
         if (seq >= lastSeqRef.current) setRoomGone(true);
-        return;
+        return true;
       }
       if (!res.ok) throw new Error(String(res.status));
       const data = (await res.json()) as { snapshot?: MilRazonesRoomSnapshot };
@@ -165,22 +165,40 @@ export function MilRazonesRoomPlayer({
         setConnLost(false);
         setSnap(data.snapshot);
       }
+      return true;
     } catch {
       if (seq === reqSeqRef.current) setConnLost(true);
+      return false;
     } finally {
       window.clearTimeout(to);
     }
   }, [code, isHost, token]);
 
-  // Polling seguro encadenado cada 500ms (sin solapamientos)
+  // Polling seguro encadenado (sin solapamientos) con frecuencia adaptativa:
+  // 500 ms durante la partida, 1 s en espera/final, 4 s con la pestaña oculta y
+  // retroceso exponencial (hasta 5 s) si el servidor no responde.
+  const stateRef = useRef(snap.state);
+  useEffect(() => {
+    stateRef.current = snap.state;
+  }, [snap.state]);
+
   useEffect(() => {
     let alive = true;
     let timer = 0;
+    let failures = 0;
+
+    const nextDelay = () => {
+      if (failures > 0) return Math.min(500 * 2 ** failures, 5000);
+      if (document.hidden) return 4000;
+      const st = stateRef.current;
+      return st === 'espera' || st === 'finalizada' ? 1000 : 500;
+    };
 
     const loop = async () => {
-      await fetchSnapshot();
+      const ok = await fetchSnapshot();
+      failures = ok ? 0 : failures + 1;
       if (alive) {
-        timer = window.setTimeout(() => void loop(), 500);
+        timer = window.setTimeout(() => void loop(), nextDelay());
       }
     };
 

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createRateLimiter, validateFeedbackInput } from '@/services/feedback';
+import { getClientKey } from '@/utils/client-key';
 import { isSupabaseConfigured } from '@/services/supabase/config';
 import { getSupabaseServerClient } from '@/services/supabase/server';
 
@@ -7,15 +8,6 @@ const feedbackLimiter = createRateLimiter({
   maxRequests: 5,
   windowMs: 10 * 60 * 1000, // 5 envíos cada 10 minutos por IP
 });
-
-function getClientKey(request: Request): string {
-  const fwd = request.headers.get('x-forwarded-for');
-  if (fwd) {
-    const first = fwd.split(',')[0]?.trim();
-    if (first) return first;
-  }
-  return request.headers.get('x-real-ip')?.trim() || 'local';
-}
 
 export async function POST(request: Request) {
   const limit = feedbackLimiter.check(getClientKey(request));

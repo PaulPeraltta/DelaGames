@@ -47,8 +47,10 @@ Decisión de diseño (diciembre 2026). **No hay lista de salas abiertas** en nin
 - Usa la identidad de la sesión (apodo y avatar), igual que los demás modos.
 - Se complementa con **Invitar a jugar** a un amigo (pantalla Amigos), que sí es una invitación a alguien conocido.
 
-**Pendiente de definir antes de construirlo** (no es parte del contrato actual):
-- **Seguridad con menores.** La plataforma recibe niños y adolescentes, y emparejar con desconocidos exige reglas claras ([SPECIFICATION §2.2](../producto/SPECIFICATION.md)). Propuesta a evaluar: sin chat libre, solo apodo y avatar prediseñados, emparejamiento por franja de edad o por congregación, y un botón de reportar.
+**Seguridad (decisión de diciembre 2026).** Hoy **no hay chat ni mensajes** entre jugadores: quien se empareja solo comparte una partida, y lo único visible del otro es su apodo y su avatar prediseñado. Con esa condición, Encontrar rival **no genera un riesgo actual y no bloquea su construcción**. **Hay que volver a revisarlo cuando existan Amigos y mensajes**, o cualquier forma de contacto entre jugadores, porque ahí cambia la exposición de los menores ([SPECIFICATION §2.2](../producto/SPECIFICATION.md)).
+
+**Pendiente de definir al construirlo** (no es parte del contrato actual):
+- **Si se agrega contacto entre jugadores** (amigos, mensajes): reglas para emparejar con desconocidos, como emparejamiento por franja de edad o por congregación, apodos y avatares prediseñados y un botón de reportar.
 - **Invitados.** ¿Pueden usar Encontrar rival? Los invitados son solo locales y no tienen ranking.
 - Cuántos jugadores empareja cada juego, cuánto espera, qué pasa si alguien se desconecta y si cuenta para el ranking.
 - Cómo se declara en el contrato (hoy `modalities` no tiene este valor) y qué infraestructura de emparejamiento lo sostiene.

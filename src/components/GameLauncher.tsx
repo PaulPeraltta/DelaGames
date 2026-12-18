@@ -18,11 +18,27 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { MilRazonesPlayer, type MilRazonesSnapshot } from './MilRazonesPlayer';
-import {
-  MilRazonesRoomPlayer,
-  type MilRazonesRoomSnapshot,
-} from './MilRazonesRoomPlayer';
+import dynamic from 'next/dynamic';
+import type { MilRazonesSnapshot } from './MilRazonesPlayer';
+import type { MilRazonesRoomSnapshot } from './MilRazonesRoomPlayer';
+
+/** Los reproductores de juego se descargan solo al abrir el juego, no con cada página. */
+function PlayerLoading() {
+  return (
+    <p role="status" className="py-10 text-center text-sm font-semibold text-[#c9c2f0]">
+      Cargando juego…
+    </p>
+  );
+}
+
+const MilRazonesPlayer = dynamic(
+  () => import('./MilRazonesPlayer').then((m) => m.MilRazonesPlayer),
+  { loading: PlayerLoading },
+);
+const MilRazonesRoomPlayer = dynamic(
+  () => import('./MilRazonesRoomPlayer').then((m) => m.MilRazonesRoomPlayer),
+  { loading: PlayerLoading },
+);
 import { useSession } from '@/hooks/useSession';
 import { canLaunch, describeMissing, type ConformanceReport } from '@/game-engine/conformance';
 import type { GameModule } from '@/game-engine/types';

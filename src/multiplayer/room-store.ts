@@ -2,7 +2,16 @@ import crypto from 'node:crypto';
 import type { LiveRoom } from './room-engine';
 
 const ROOM_TTL_MS = 2 * 60 * 60 * 1000; // 2 horas de inactividad
+const FINISHED_TTL_MS = 10 * 60 * 1000; // una sala finalizada libera su lugar tras 10 min
 const MAX_ROOMS = 150;
+
+/** Se alcanzó el máximo de salas activas; no se desaloja ninguna sala en curso. */
+export class RoomCapacityError extends Error {
+  constructor() {
+    super('Hay demasiadas salas activas en este momento. Probá de nuevo en unos minutos.');
+    this.name = 'RoomCapacityError';
+  }
+}
 
 const globalRooms = globalThis as typeof globalThis & {
   __delagamesLiveRooms?: Map<string, LiveRoom>;
@@ -18,17 +27,10 @@ function getRoomMap(): Map<string, LiveRoom> {
 function purgeExpiredRooms(nowMs = Date.now()): void {
   const map = getRoomMap();
   for (const [code, room] of map.entries()) {
-    if (nowMs - room.updatedAtMs > ROOM_TTL_MS || room.state === 'cancelada') {
-      if (nowMs - room.updatedAtMs > 5 * 60 * 1000) {
-        map.delete(code);
-      }
-    }
-  }
-  if (map.size > MAX_ROOMS) {
-    const oldest = [...map.entries()]
-      .sort((a, b) => a[1].updatedAtMs - b[1].updatedAtMs)
-      .slice(0, map.size - MAX_ROOMS);
-    for (const [code] of oldest) {
+    const idle = nowMs - room.updatedAtMs;
+    const expired = idle > ROOM_TTL_MS;
+    const closed = room.state === 'cancelada' || room.state === 'finalizada';
+    if ((expired || closed) && idle > (room.state === 'finalizada' ? FINISHED_TTL_MS : 5 * 60 * 1000)) {
       map.delete(code);
     }
   }
@@ -37,6 +39,9 @@ function purgeExpiredRooms(nowMs = Date.now()): void {
 export function generateUniqueRoomCode(): string {
   purgeExpiredRooms();
   const map = getRoomMap();
+  if (map.size >= MAX_ROOMS) {
+    throw new RoomCapacityError();
+  }
   for (let attempt = 0; attempt < 40; attempt++) {
     const code = String(crypto.randomInt(100_000, 1_000_000));
     if (!map.has(code)) {

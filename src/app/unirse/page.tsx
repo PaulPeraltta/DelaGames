@@ -4,11 +4,20 @@ import { Suspense, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'next/navigation';
 import { QrCode, X } from 'lucide-react';
-import {
-  MilRazonesRoomPlayer,
-  type MilRazonesRoomSnapshot,
-} from '@/components/MilRazonesRoomPlayer';
+import dynamic from 'next/dynamic';
+import type { MilRazonesRoomSnapshot } from '@/components/MilRazonesRoomPlayer';
 import { useSession } from '@/hooks/useSession';
+
+const MilRazonesRoomPlayer = dynamic(
+  () => import('@/components/MilRazonesRoomPlayer').then((m) => m.MilRazonesRoomPlayer),
+  {
+    loading: () => (
+      <p role="status" className="py-10 text-center text-sm font-semibold text-[#c9c2f0]">
+        Cargando juego…
+      </p>
+    ),
+  },
+);
 
 function JoinRoomContent() {
   const searchParams = useSearchParams();
