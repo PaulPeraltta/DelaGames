@@ -10,7 +10,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/"
-        className="mt-5 inline-flex rounded-xl bg-[var(--brand-primary)] px-4 py-2.5 text-sm font-bold text-white"
+        className="btn-gold mt-5"
       >
         Volver al inicio
       </Link>

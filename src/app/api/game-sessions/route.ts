@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getEngineAdapter } from '@/game-engine/adapters';
+import { getLaunchBlock } from '@/game-engine/launch-gate';
 import {
   GameEngineError,
   createEngineSession,
@@ -28,6 +29,11 @@ export async function POST(request: Request) {
       { error: `El juego '${gameId || 'desconocido'}' todavía no tiene motor jugable activo.` },
       { status: 404 },
     );
+  }
+
+  const block = getLaunchBlock(gameId);
+  if (block) {
+    return NextResponse.json({ error: block.message }, { status: block.status });
   }
 
   const rawConfig =

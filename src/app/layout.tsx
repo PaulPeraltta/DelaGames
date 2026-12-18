@@ -1,8 +1,16 @@
 import type { Metadata } from 'next';
+import { Lexend } from 'next/font/google';
 import './globals.css';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SessionProvider } from '@/hooks/useSession';
+
+const lexend = Lexend({
+  subsets: ['latin'],
+  weight: ['400', '600', '800'],
+  display: 'swap',
+  variable: '--font-lexend',
+});
 
 export const metadata: Metadata = {
   title: {
@@ -31,17 +39,11 @@ export default function RootLayout({
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* Carga externa sin bloquear compilación offline (fallback a system-ui) */}
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap"
-        />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="flex min-h-dvh flex-col overflow-x-clip antialiased">
+      <body
+        className={`${lexend.className} ${lexend.variable} flex min-h-dvh flex-col overflow-x-clip antialiased`}
+      >
         <SessionProvider>
           <SiteHeader />
           <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-6 sm:px-6 sm:py-8 lg:px-8">

@@ -10,7 +10,7 @@ import {
 import { milRazonesAdapter } from '@/games/mil-razones/adapter';
 import { MIL_RAZONES_FINAL, MIL_RAZONES_POOL, normalizeWord } from '@/games/mil-razones/questions';
 
-describe('Game Engine autoritativo + adaptador Mil Razones (GAME_ENGINE.md)', () => {
+describe('Game Engine autoritativo + adaptador Mil Razones (docs/juegos/02-motor-de-juego.md)', () => {
   it('normaliza palabras ignorando mayúsculas, tildes y símbolos', () => {
     expect(normalizeWord('  Provisión! ')).toBe('PROVISION');
     expect(normalizeWord('Éxodo')).toBe('EXODO');

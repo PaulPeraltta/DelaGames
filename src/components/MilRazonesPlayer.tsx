@@ -257,14 +257,14 @@ export function MilRazonesPlayer({
         />
 
         <div className="relative z-20 flex w-full max-w-2xl flex-col items-center gap-5">
-          <span className="inline-flex items-center gap-2 rounded-full bg-[#2b2363] px-5 py-2 text-[clamp(14px,2.2vh,20px)] font-semibold text-[#8ff0d6]">
-            <Trophy className="h-5 w-5 text-[#ffcf5a]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#2b2363] px-5 py-2 text-[clamp(14px,2.2vh,20px)] font-semibold text-[var(--mint)]">
+            <Trophy className="h-5 w-5 text-[var(--gold)]" aria-hidden="true" />
             Resultados finales
           </span>
 
           <div>
             <p className="text-[clamp(15px,2.2vh,19px)] text-[#c9c2f0]">Puntaje total</p>
-            <p className="text-[clamp(44px,10vh,88px)] font-extrabold leading-none tracking-tight text-[#ffcf5a]">
+            <p className="text-[clamp(44px,10vh,88px)] font-extrabold leading-none tracking-tight text-[var(--gold)]">
               {snap.score} pts
             </p>
             <p className="mt-2 text-[clamp(15px,2.2vh,19px)] text-[#c9c2f0]">
@@ -281,9 +281,9 @@ export function MilRazonesPlayer({
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   {entry.isCorrect ? (
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#8ff0d6]" aria-hidden="true" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--mint)]" aria-hidden="true" />
                   ) : (
-                    <XCircle className="h-4 w-4 shrink-0 text-[#ff8a6b]" aria-hidden="true" />
+                    <XCircle className="h-4 w-4 shrink-0 text-[var(--coral)]" aria-hidden="true" />
                   )}
                   <div className="min-w-0">
                     <p className="truncate font-extrabold text-white">
@@ -291,7 +291,7 @@ export function MilRazonesPlayer({
                       <span className="font-normal text-[#c9c2f0]">· {entry.reveal.reference}</span>
                     </p>
                     {!entry.isCorrect && entry.displayAnswer && (
-                      <p className="truncate text-xs text-[#ff8a6b]">
+                      <p className="truncate text-xs text-[var(--coral)]">
                         Tu respuesta: <s>{entry.displayAnswer}</s>
                       </p>
                     )}
@@ -299,7 +299,7 @@ export function MilRazonesPlayer({
                 </div>
                 <span
                   className={`shrink-0 font-extrabold ${
-                    entry.isCorrect ? 'text-[#8ff0d6]' : 'text-[#c9c2f0]'
+                    entry.isCorrect ? 'text-[var(--mint)]' : 'text-[#c9c2f0]'
                   }`}
                 >
                   +{entry.pointsAwarded}
@@ -309,14 +309,14 @@ export function MilRazonesPlayer({
           </div>
 
           <div className="flex flex-wrap justify-center gap-3 pt-1">
-            <button type="button" onClick={onPlayAgain} className="btn-gold px-7 py-3.5 text-base sm:text-lg">
+            <button type="button" onClick={onPlayAgain} className="btn-gold btn-lg">
               <RotateCcw className="h-5 w-5" aria-hidden="true" />
               Jugar de nuevo
             </button>
             <button
               type="button"
               onClick={onBackToMenu}
-              className="rounded-[14px] border-2 border-[#4a3f94] px-6 py-3.5 text-base font-semibold text-white hover:bg-[#241c55]"
+              className="btn-ghost-dark btn-lg"
             >
               Cambiar modo
             </button>
@@ -354,9 +354,9 @@ export function MilRazonesPlayer({
               style={{ flex: '0 1 clamp(14px, 2.4vw, 34px)' }}
               className={`h-2 min-w-[6px] rounded-full transition-colors ${
                 i < snap.roundIndex
-                  ? 'bg-[#8ff0d6]'
+                  ? 'bg-[var(--mint)]'
                   : i === snap.roundIndex
-                    ? 'bg-[#ffcf5a]'
+                    ? 'bg-[var(--gold)]'
                     : 'bg-[#2b2363]'
               }`}
             />
@@ -368,12 +368,12 @@ export function MilRazonesPlayer({
 
         <div className="flex items-center gap-2">
           {snap.streak >= 2 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#2b2363] px-3 py-1 text-sm font-extrabold text-[#ff8a6b]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#2b2363] px-3 py-1 text-sm font-extrabold text-[var(--coral)]">
               <Flame className="h-4 w-4" aria-hidden="true" />
               ×{snap.streak}
             </span>
           )}
-          <span className="rounded-full bg-[#241c55] px-4 py-1 text-[clamp(14px,2vh,18px)] font-extrabold text-[#ffcf5a] ring-2 ring-[#4a3f94]">
+          <span className="rounded-full bg-[#241c55] px-4 py-1 text-[clamp(14px,2vh,18px)] font-extrabold text-[var(--gold)] ring-2 ring-[#4a3f94]">
             {snap.score} pts
           </span>
         </div>
@@ -387,8 +387,8 @@ export function MilRazonesPlayer({
             <span
               className={`inline-flex items-center gap-2 rounded-full px-[1.1em] py-[0.45em] text-[clamp(15px,2.6vh,28px)] font-semibold ${
                 prompt.isDoubleRound
-                  ? 'bg-[#ffcf5a] font-extrabold text-[#1a1442] shadow-[0_4px_0_#b8892a]'
-                  : 'bg-[#2b2363] text-[#8ff0d6]'
+                  ? 'bg-[var(--gold)] font-extrabold text-[var(--navy)] shadow-[0_4px_0_var(--gold2)]'
+                  : 'bg-[#2b2363] text-[var(--mint)]'
               }`}
             >
               {prompt.isDoubleRound && <Sparkles className="h-5 w-5" aria-hidden="true" />}
@@ -404,7 +404,7 @@ export function MilRazonesPlayer({
                     cy="48"
                     r={RING_R}
                     fill="none"
-                    stroke={isLow ? '#ff8a6b' : '#ffcf5a'}
+                    stroke={isLow ? 'var(--coral)' : 'var(--gold)'}
                     strokeWidth="9"
                     strokeLinecap="round"
                     strokeDasharray={RING_C}
@@ -414,7 +414,7 @@ export function MilRazonesPlayer({
                 </svg>
                 <b
                   className={`absolute inset-0 grid place-items-center text-[clamp(22px,4.2vh,46px)] font-extrabold ${
-                    isLow ? 'text-[#ff8a6b]' : 'text-white'
+                    isLow ? 'text-[var(--coral)]' : 'text-white'
                   }`}
                 >
                   {remSec}
@@ -479,13 +479,13 @@ export function MilRazonesPlayer({
               autoComplete="off"
               autoCapitalize="characters"
               disabled={busy}
-              className="w-full rounded-[14px] border-2 border-[#4a3f94] bg-[#241c55] px-4 py-3.5 text-[20px] font-bold uppercase text-white placeholder:font-normal placeholder:normal-case placeholder:text-[#c9c2f0]/70 focus:border-[#ffcf5a] focus:outline-none disabled:opacity-50"
+              className="w-full rounded-[14px] border-2 border-[#4a3f94] bg-[#241c55] px-4 py-3.5 text-[20px] font-bold uppercase text-white placeholder:font-normal placeholder:normal-case placeholder:text-[#c9c2f0]/70 focus:border-[var(--gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] disabled:opacity-50"
             />
             <div className="flex gap-3">
               <button
                 type="submit"
                 disabled={busy || answer.trim().length === 0}
-                className="btn-gold min-h-[52px] flex-1 text-[clamp(16px,2.5vh,20px)] disabled:opacity-40"
+                className="btn-gold btn-lg flex-1 text-[clamp(16px,2.5vh,20px)] disabled:opacity-40"
               >
                 {busy ? 'Enviando…' : 'Enviar'}
               </button>
@@ -508,7 +508,7 @@ export function MilRazonesPlayer({
           <div className="flex w-full flex-col items-center gap-[clamp(12px,2.2vh,22px)]">
             <div className="flex flex-col items-center gap-1">
               {!canFillTiles && (
-                <span className="text-[clamp(28px,5.4vh,64px)] font-extrabold text-[#8ff0d6]">
+                <span className="text-[clamp(28px,5.4vh,64px)] font-extrabold text-[var(--mint)]">
                   {reveal.word}
                 </span>
               )}
@@ -523,7 +523,7 @@ export function MilRazonesPlayer({
             <div
               className={`flex w-[min(440px,100%)] flex-col gap-0.5 rounded-[22px] px-6 py-[clamp(14px,2.4vh,24px)] ${
                 snap.lastResult.isCorrect
-                  ? 'bg-[#8ff0d6] text-[#1a1442]'
+                  ? 'bg-[var(--mint)] text-[var(--navy)]'
                   : 'bg-[#241c55] text-white'
               }`}
             >
@@ -536,7 +536,7 @@ export function MilRazonesPlayer({
               </span>
               <span
                 className={`text-[clamp(16px,2.4vh,20px)] font-semibold ${
-                  snap.lastResult.isCorrect ? 'text-[#1a1442]' : 'text-[#c9c2f0]'
+                  snap.lastResult.isCorrect ? 'text-[var(--navy)]' : 'text-[#c9c2f0]'
                 }`}
               >
                 {snap.lastResult.isCorrect
@@ -551,7 +551,7 @@ export function MilRazonesPlayer({
               type="button"
               disabled={busy}
               onClick={() => void handleNext()}
-              className="btn-gold min-h-[52px] w-[min(440px,100%)] text-[clamp(16px,2.5vh,20px)] sm:w-auto sm:px-10"
+              className="btn-gold btn-lg w-[min(440px,100%)] text-[clamp(16px,2.5vh,20px)] sm:w-auto"
             >
               {snap.roundIndex === snap.totalRounds - 1
                 ? 'Ver ganador y resultados'
@@ -561,7 +561,7 @@ export function MilRazonesPlayer({
         )}
 
         {error && (
-          <p role="alert" className="text-sm font-semibold text-[#ff8a6b]">
+          <p role="alert" className="text-sm font-semibold text-[var(--coral)]">
             {error}
           </p>
         )}

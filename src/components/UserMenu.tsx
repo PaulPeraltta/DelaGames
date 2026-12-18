@@ -41,7 +41,7 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
     <Link
       href="/acceder"
       onClick={onNavigate}
-      className="btn-gold py-1.5 px-3.5 text-xs sm:text-sm"
+      className="btn-gold"
     >
       <LogIn className="h-4 w-4" aria-hidden="true" />
       <span>Entrar</span>

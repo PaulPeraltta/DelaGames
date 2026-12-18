@@ -1,6 +1,6 @@
-# Especificación del Game Engine — DelaGames
+# 02 · Motor de juego (Game Engine) — DelaGames
 
-> **Documento rector de motor de juegos.** Todo juego nuevo que se incorpore a **DelaGames** (tanto en modo individual como multijugador) **debe respetar obligatoriamente** las funciones, estados, invariantes de seguridad y contratos definidos aquí. Referencia subordinada a [SPECIFICATION.md](./SPECIFICATION.md) y [ARCHITECTURE.md](./ARCHITECTURE.md).
+> **Documento rector de motor de juegos.** Todo juego nuevo que se incorpore a **DelaGames** (tanto en modo individual como multijugador) **debe respetar obligatoriamente** las funciones, estados, invariantes de seguridad y contratos definidos aquí. Referencia subordinada a [SPECIFICATION.md](../producto/SPECIFICATION.md) y [ARCHITECTURE.md](../tecnica/ARCHITECTURE.md).
 
 ---
 
@@ -133,12 +133,13 @@ El motor provee funciones puras compartidas para mantener coherencia entre juego
 
 ## 7. Checklist obligatorio para integrar un juego futuro al Game Engine
 
-Antes de considerar integrado cualquier juego nuevo:
+El checklist completo y vigente está en [05 · Checklist de conformidad](./05-checklist-de-conformidad.md). Un juego que no lo cumple **no se puede jugar**. Del lado del motor, antes de integrar cualquier juego nuevo:
 
-- [ ] Documento propio en `docs/games/<slug>.md` con reglas, puntuación y banco.
+- [ ] Documento propio en `catalogo/<slug>.md` con reglas, puntuación y banco.
 - [ ] Módulo declarado en `src/games/<slug>/index.ts` y registrado en `src/games/registry.ts`.
 - [ ] Adaptador `GameEngineAdapter` en `src/games/<slug>/adapter.ts` y registrado en `src/game-engine/adapters.ts`.
 - [ ] Componente de juego montado dentro de `GameLauncher` (sin romper el overlay ni la navegación global).
+- [ ] Pantalla de entrada propia del juego, con sus modos y su estética, sin menú intermedio de la plataforma ([03](./03-pantalla-de-entrada-y-estetica.md)).
 - [ ] Pruebas automatizadas en `tests/` verificando:
   1. Que `getEngineSnapshot` en fase `activa` **no filtra la respuesta**.
   2. Evaluación correcta/incorrecta y cálculo de puntaje en servidor.

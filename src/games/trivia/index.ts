@@ -95,6 +95,7 @@ export const triviaBiblicaModule: GameModule = {
     events: ['round:started', 'answer:submitted', 'round:revealed', 'game:finished'],
     stateTransitions: ['espera->cuenta_regresiva', 'cuenta_regresiva->partida', 'partida->finalizada'],
   },
+  conformance: {},
   isFeatured: true,
   isSampleData: true,
 };

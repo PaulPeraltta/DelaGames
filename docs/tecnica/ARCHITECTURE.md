@@ -1,6 +1,6 @@
 # Arquitectura técnica — DelaGames
 
-> **Estado:** Fase 01 (Foundation) · Referencia subordinada a [SPECIFICATION.md](./SPECIFICATION.md).
+> **Estado:** Fase 01 (Foundation) · Referencia subordinada a [SPECIFICATION.md](../producto/SPECIFICATION.md).
 
 ## 1. Principios de diseño
 
@@ -43,7 +43,7 @@
 
 - **Producción / staging**: PostgreSQL gestionado en Supabase con Row Level Security (RLS) activado en todas las tablas.
 - **Desarrollo sin credenciales**: si `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` no están configuradas en `.env.local`, la plataforma arranca en modo local usando el registro de módulos y **datos de prueba claramente etiquetados** (`DEMO`), sin simular multijugador falso ni exponer secretos.
-- **Conexión remota**: ver [docs/SUPABASE_SETUP.md](./docs/SUPABASE_SETUP.md).
+- **Conexión remota**: ver [docs/SUPABASE_SETUP.md](./SUPABASE_SETUP.md).
 
 ## 4. Decisiones técnicas registradas (Fase 01)
 

@@ -80,6 +80,53 @@ export const milRazonesModule: GameModule = {
     events: ['round:started', 'answer:submitted', 'round:revealed', 'game:finished'],
     stateTransitions: ['activa->revelada', 'revelada->activa', 'revelada->finalizada'],
   },
+  conformance: {
+    adaptador: {
+      met: true,
+      evidence: 'Adaptador del motor registrado en src/game-engine/adapters.ts',
+      evidencePath: 'src/games/mil-razones/adapter.ts',
+    },
+    documento: {
+      met: true,
+      evidence: 'Especificación del juego en el catálogo de docs/juegos',
+      evidencePath: 'docs/juegos/catalogo/mil-razones.md',
+    },
+    sinFiltrarRespuestas: {
+      met: true,
+      evidence: 'Prueba: la respuesta correcta no se filtra mientras la ronda está activa',
+      evidencePath: 'tests/game-engine-runtime.test.ts',
+    },
+    idempotencia: {
+      met: true,
+      evidence: 'Prueba: idempotencia por submissionId y rechazo de un segundo envío distinto',
+      evidencePath: 'tests/game-engine-runtime.test.ts',
+    },
+    pruebasMotor: {
+      met: true,
+      evidence: 'Pruebas: expiración del reloj, puntaje y partida completa con ronda doble',
+      evidencePath: 'tests/game-engine-runtime.test.ts',
+    },
+    pantallaEntrada: {
+      met: false,
+      evidence: 'Pendiente: hoy usa el menú de modos de la plataforma (GameOverlay); falta EntryScreen propia',
+    },
+    versionCongelada: {
+      met: false,
+      evidence: 'Pendiente: no se congela la versión de configuración y banco al iniciar',
+    },
+    pruebasEmpateReconexion: {
+      met: false,
+      evidence: 'Pendiente: faltan pruebas de empate y de reconexión',
+    },
+    bancoVerificado: {
+      met: false,
+      evidence: 'Pendiente de aprobación humana: referencias y licencias del banco',
+    },
+    pruebasResponsive: {
+      met: false,
+      evidence: 'Pendiente de aprobación humana: pruebas en Android, iPhone y PC',
+    },
+  },
   isFeatured: true,
   isSampleData: false,
 };

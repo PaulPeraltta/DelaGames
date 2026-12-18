@@ -1,6 +1,7 @@
 import os from 'node:os';
 import { NextResponse } from 'next/server';
 import { getEngineAdapter } from '@/game-engine/adapters';
+import { getLaunchBlock } from '@/game-engine/launch-gate';
 import {
   RoomError,
   createLiveRoom,
@@ -68,6 +69,11 @@ export async function POST(request: Request) {
       { error: `El juego '${gameId || 'desconocido'}' todavía no tiene motor multijugador activo.` },
       { status: 404 },
     );
+  }
+
+  const block = getLaunchBlock(gameId);
+  if (block) {
+    return NextResponse.json({ error: block.message }, { status: block.status });
   }
 
   try {

@@ -67,6 +67,8 @@ Crear una sala no implica ser administrador ni organizador oficial. Aplicar priv
 
 Diseño híbrido: interfaz general moderna, limpia e institucional Del.A; cada juego tiene ambientación propia (misterio para detectives, retro tecnológico para códigos, concurso para trivia, alegre para bingo). Modo claro/oscuro automático según sistema y selección manual persistente. Catálogo inspirado funcionalmente en portadas visuales de Poki, categorías/carruseles de Netflix y acceso rápido de Kahoot, sin copiar marcas ni recursos protegidos.
 
+La elección del modo de juego (individual, crear sala o unirse con código) ocurre **dentro de cada juego**, en su pantalla de entrada y con su propia estética; "Iniciar juego" abre el juego directamente, sin un menú intermedio de la plataforma. El apodo y el avatar no se piden dentro del juego: vienen de la sesión, y quien llega sin sesión pasa antes por la pantalla "Antes de entrar" de la plataforma. Ver [docs/juegos/03](../juegos/03-pantalla-de-entrada-y-estetica.md).
+
 ### 3.1 Secciones
 
 | Sección | Función |
@@ -389,7 +391,7 @@ DelaGames/
 ├── README.md
 ├── SPECIFICATION.md
 ├── ARCHITECTURE.md
-├── GAME_DEVELOPMENT.md
+├── (docs/juegos/ — desarrollo de juegos)
 ├── SECURITY.md
 ├── ROADMAP.md
 ├── CHANGELOG.md
@@ -400,7 +402,7 @@ Estructura orientativa; ajustar a convenciones de las tecnologías elegidas sin 
 
 ### 9.7 Estándar de integración de un juego
 
-Cada módulo declara ID único, nombre, slug, descripción, portada, categorías, edad, dificultad, modalidades, mínimo/máximo de participantes, duración, esquema de configuración, reglas de puntuación, versión, estado (borrador/pruebas/publicado/mantenimiento), instrucciones, recursos imprimibles/audiovisuales y requisitos de moderación. Además, documentar eventos de juego, transición de estados, validación de respuestas, resultado, compatibilidad de proyección y reconexión. El contrato exacto de tipos y API se establecerá en `GAME_DEVELOPMENT.md` antes de crear módulos independientes.
+Cada módulo declara ID único, nombre, slug, descripción, portada, categorías, edad, dificultad, modalidades, mínimo/máximo de participantes, duración, esquema de configuración, reglas de puntuación, versión, estado (borrador/pruebas/publicado/mantenimiento), instrucciones, recursos imprimibles/audiovisuales y requisitos de moderación. Además, documentar eventos de juego, transición de estados, validación de respuestas, resultado, compatibilidad de proyección y reconexión. El contrato exacto de tipos y API se establece en `docs/juegos/01-contrato-game-module.md` antes de crear módulos independientes.
 
 ### 9.8 Criterios de aceptación y pruebas
 

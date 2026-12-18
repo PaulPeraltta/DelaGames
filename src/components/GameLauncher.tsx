@@ -24,6 +24,7 @@ import {
   type MilRazonesRoomSnapshot,
 } from './MilRazonesRoomPlayer';
 import { useSession } from '@/hooks/useSession';
+import { canLaunch, describeMissing, type ConformanceReport } from '@/game-engine/conformance';
 import type { GameModule } from '@/game-engine/types';
 import {
   AGE_GROUP_LABELS,
@@ -36,6 +37,13 @@ import {
 
 type LauncherView = 'menu' | 'individual' | 'playing_solo' | 'create' | 'join' | 'playing_room';
 
+/** Etiqueta de disponibilidad: sale de la conformidad del juego, no de su estado en la base. */
+export function launchBadgeLabel(game: GameModule): 'Jugable' | 'Pronto' | 'Solo desarrollo' {
+  const decision = canLaunch(game);
+  if (decision.bypassed) return 'Solo desarrollo';
+  return decision.allowed ? 'Jugable' : 'Pronto';
+}
+
 interface GameLauncherButtonProps {
   game: GameModule;
   label?: string;
@@ -45,9 +53,24 @@ interface GameLauncherButtonProps {
 export function GameLauncherButton({
   game,
   label = 'Iniciar juego',
-  className = 'btn-gold text-base px-6 py-3.5',
+  className = 'btn-gold btn-lg',
 }: GameLauncherButtonProps) {
   const [open, setOpen] = useState(false);
+  const decision = canLaunch(game);
+
+  if (!decision.allowed) {
+    return (
+      <button
+        type="button"
+        disabled
+        aria-disabled="true"
+        title="Este juego todavía no está disponible"
+        className={`${className} cursor-not-allowed opacity-60`}
+      >
+        Pronto
+      </button>
+    );
+  }
 
   return (
     <>
@@ -147,22 +170,22 @@ export function GameDetailModal({ game, onClose, onLaunch }: GameDetailModalProp
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1a1442] via-[#1a1442]/60 to-[#1a1442]/30"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--navy)] via-[var(--navy)]/60 to-[var(--navy)]/30"
               />
             </>
           )}
 
           <div className="relative z-10 flex items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="rounded-full bg-[#1a1442]/80 px-3 py-1 text-xs font-bold text-[#8ff0d6]">
+              <span className="rounded-full bg-[var(--navy)]/80 px-3 py-1 text-xs font-bold text-[var(--mint)]">
                 {game.theme.mood}
               </span>
-              {game.isSampleData ? (
-                <span className="rounded-full bg-[#ffcf5a] px-2.5 py-0.5 text-xs font-extrabold text-[#1a1442]">
-                  Beta
+              {launchBadgeLabel(game) !== 'Jugable' ? (
+                <span className="rounded-full bg-[var(--gold)] px-2.5 py-0.5 text-xs font-extrabold text-[var(--navy)]">
+                  {launchBadgeLabel(game)}
                 </span>
               ) : (
-                <span className="rounded-full bg-[#8ff0d6] px-2.5 py-0.5 text-xs font-extrabold text-[#1a1442]">
+                <span className="rounded-full bg-[var(--mint)] px-2.5 py-0.5 text-xs font-extrabold text-[var(--navy)]">
                   Jugable
                 </span>
               )}
@@ -172,7 +195,7 @@ export function GameDetailModal({ game, onClose, onLaunch }: GameDetailModalProp
               type="button"
               onClick={onClose}
               aria-label="Cerrar ventana del juego"
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1a1442]/80 text-white transition hover:bg-[#1a1442]"
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--navy)]/80 text-white transition hover:bg-[var(--navy)]"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -186,14 +209,26 @@ export function GameDetailModal({ game, onClose, onLaunch }: GameDetailModalProp
               <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{game.name}</h2>
             </div>
 
-            <button
-              type="button"
-              onClick={onLaunch}
-              className="btn-gold w-full py-3.5 text-base sm:w-auto sm:px-7"
-            >
-              <Play className="h-5 w-5 fill-current" aria-hidden="true" />
-              Iniciar juego
-            </button>
+            {canLaunch(game).allowed ? (
+              <button
+                type="button"
+                onClick={onLaunch}
+                className="btn-gold btn-lg w-full sm:w-auto"
+              >
+                <Play className="h-5 w-5 fill-current" aria-hidden="true" />
+                Iniciar juego
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                title="Este juego todavía no está disponible"
+                className="btn-gold btn-lg w-full cursor-not-allowed opacity-60 sm:w-auto"
+              >
+                Pronto
+              </button>
+            )}
           </div>
         </div>
 
@@ -203,14 +238,14 @@ export function GameDetailModal({ game, onClose, onLaunch }: GameDetailModalProp
           <div className="grid grid-cols-3 gap-2.5 text-center text-xs">
             <div className="rounded-2xl border-2 border-[var(--line)] bg-[var(--dim)]/50 p-2.5">
               <p className="inline-flex items-center gap-1 font-semibold text-[var(--soft)]">
-                <Clock className="h-3.5 w-3.5 text-[var(--gold2)] dark:text-[var(--gold)]" aria-hidden="true" />
+                <Clock className="h-3.5 w-3.5 text-[var(--gold-text)]" aria-hidden="true" />
                 Duración
               </p>
               <p className="mt-0.5 font-extrabold text-[var(--ink)]">~{game.estimatedMinutes} min</p>
             </div>
             <div className="rounded-2xl border-2 border-[var(--line)] bg-[var(--dim)]/50 p-2.5">
               <p className="inline-flex items-center gap-1 font-semibold text-[var(--soft)]">
-                <Users className="h-3.5 w-3.5 text-[var(--mint2)] dark:text-[var(--mint)]" aria-hidden="true" />
+                <Users className="h-3.5 w-3.5 text-[var(--mint-text)]" aria-hidden="true" />
                 Jugadores
               </p>
               <p className="mt-0.5 font-extrabold text-[var(--ink)]">
@@ -219,7 +254,7 @@ export function GameDetailModal({ game, onClose, onLaunch }: GameDetailModalProp
             </div>
             <div className="rounded-2xl border-2 border-[var(--line)] bg-[var(--dim)]/50 p-2.5">
               <p className="inline-flex items-center gap-1 font-semibold text-[var(--soft)]">
-                <Shield className="h-3.5 w-3.5 text-[var(--coral)]" aria-hidden="true" />
+                <Shield className="h-3.5 w-3.5 text-[var(--danger-text)]" aria-hidden="true" />
                 Dificultad
               </p>
               <p className="mt-0.5 font-extrabold text-[var(--ink)]">
@@ -235,7 +270,7 @@ export function GameDetailModal({ game, onClose, onLaunch }: GameDetailModalProp
             <ol className="space-y-2 text-xs sm:text-sm">
               {game.instructions.map((step, idx) => (
                 <li key={idx} className="flex items-start gap-2.5">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--gold)] text-xs font-extrabold text-[#1a1442] shadow-[0_2px_0_var(--gold2)]">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--gold)] text-xs font-extrabold text-[var(--navy)] shadow-[0_2px_0_var(--gold2)]">
                     {idx + 1}
                   </span>
                   <span className="pt-0.5 text-[var(--ink)]">{step}</span>
@@ -248,16 +283,16 @@ export function GameDetailModal({ game, onClose, onLaunch }: GameDetailModalProp
             {game.modalities.map((m) => (
               <span
                 key={m}
-                className="inline-flex items-center gap-1 rounded-full bg-[var(--dim)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)]"
+                className="inline-flex items-center gap-1 rounded-full bg-[var(--dim)] px-2.5 py-1 text-xs font-semibold text-[var(--ink)]"
               >
-                <CheckCircle2 className="h-3 w-3 text-[var(--mint2)] dark:text-[var(--mint)]" aria-hidden="true" />
+                <CheckCircle2 className="h-3 w-3 text-[var(--mint-text)]" aria-hidden="true" />
                 {MODALITY_LABELS[m]}
               </span>
             ))}
             {game.categories.map((cat) => (
               <span
                 key={cat}
-                className="rounded-full border border-[var(--line)] px-2.5 py-1 text-[11px] font-semibold text-[var(--soft)]"
+                className="rounded-full border border-[var(--line)] px-2.5 py-1 text-xs font-semibold text-[var(--soft)]"
               >
                 {CATEGORY_LABELS[cat]}
               </span>
@@ -265,7 +300,7 @@ export function GameDetailModal({ game, onClose, onLaunch }: GameDetailModalProp
             {game.ageGroups.map((age) => (
               <span
                 key={age}
-                className="rounded-full border border-[var(--line)] px-2.5 py-1 text-[11px] font-semibold text-[var(--soft)]"
+                className="rounded-full border border-[var(--line)] px-2.5 py-1 text-xs font-semibold text-[var(--soft)]"
               >
                 {AGE_GROUP_LABELS[age]}
               </span>
@@ -287,7 +322,94 @@ interface GameOverlayProps {
  * Escenario a pantalla completa montado en `document.body` (`z-[100]`).
  * Oculta por completo header, footer y navegación de la plataforma: SOLO el juego.
  */
+/**
+ * Entrada única al juego a pantalla completa. Si el juego no cumple el checklist de
+ * conformidad (docs/juegos/05-checklist-de-conformidad.md) no se monta: se muestra el aviso.
+ */
 export function GameOverlay({ game, onClose }: GameOverlayProps) {
+  const decision = canLaunch(game);
+  if (!decision.allowed) {
+    return <GameBlockedOverlay game={game} report={decision.report} onClose={onClose} />;
+  }
+  return (
+    <>
+      {decision.bypassed && (
+        <div
+          role="status"
+          className="pointer-events-none fixed inset-x-0 top-0 z-[110] bg-[var(--coral)] px-3 py-1 text-center text-xs font-extrabold text-[var(--navy)]"
+        >
+          Modo desarrollo: este juego NO cumple el checklist ({decision.report.missing.length} pendientes)
+        </div>
+      )}
+      <GameOverlayInner game={game} onClose={onClose} />
+    </>
+  );
+}
+
+function GameBlockedOverlay({
+  game,
+  report,
+  onClose,
+}: {
+  game: GameModule;
+  report: ConformanceReport;
+  onClose: () => void;
+}) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
+  if (!mounted) return null;
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${game.name} todavía no está disponible`}
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--navy)]/90 p-4"
+    >
+      <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-[24px] border-2 border-[var(--line)] bg-[var(--panel)] p-5 text-[var(--ink)]">
+        <h2 className="text-xl font-extrabold">{game.name} todavía no está disponible</h2>
+        <p className="mt-2 text-sm text-[var(--soft)]">
+          Estamos terminando este juego. Va a estar listo pronto.
+        </p>
+        {process.env.NODE_ENV !== 'production' && (
+          <div className="mt-4 rounded-2xl bg-[var(--dim)] p-3 text-xs">
+            <p className="font-extrabold">
+              Solo desarrollo: faltan {report.missing.length} de {report.total} requisitos
+            </p>
+            <ul className="mt-2 space-y-1">
+              {report.missing.map((m) => (
+                <li key={m.item.id}>
+                  {m.item.number}. {m.item.label} <span className="text-[var(--soft)]">— {m.detail}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-[var(--soft)]">{describeMissing(report)}</p>
+          </div>
+        )}
+        <button type="button" onClick={onClose} className="btn-gold btn-lg mt-5 w-full">
+          Entendido
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function GameOverlayInner({ game, onClose }: GameOverlayProps) {
   const { profile } = useSession();
   const [mounted, setMounted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -553,7 +675,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
                       [field.key]: Number(e.target.value),
                     }))
                   }
-                  className="mt-2 w-full rounded-xl border-2 border-[#4a3f94] bg-[#1a1442] px-3 py-2 text-sm font-bold text-white focus:border-[#ffcf5a] focus:outline-none"
+                  className="mt-2 w-full rounded-xl border-2 border-[#4a3f94] bg-[var(--navy)] px-3 py-2 text-sm font-bold text-white focus:border-[var(--gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
                 />
               )}
               {field.type === 'select' && (
@@ -563,7 +685,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
                   onChange={(e) =>
                     setConfigValues((prev) => ({ ...prev, [field.key]: e.target.value }))
                   }
-                  className="mt-2 w-full rounded-xl border-2 border-[#4a3f94] bg-[#1a1442] px-3 py-2 text-sm font-bold text-white focus:border-[#ffcf5a] focus:outline-none"
+                  className="mt-2 w-full rounded-xl border-2 border-[#4a3f94] bg-[var(--navy)] px-3 py-2 text-sm font-bold text-white focus:border-[var(--gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
                 >
                   {(field.options ?? []).map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -584,7 +706,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
                         [field.key]: e.target.checked,
                       }))
                     }
-                    className="h-4 w-4 accent-[#ffcf5a]"
+                    className="h-4 w-4 accent-[var(--gold)]"
                   />
                   <span>{Boolean(value) ? 'Activado' : 'Desactivado'}</span>
                 </label>
@@ -604,7 +726,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
       role="dialog"
       aria-modal="true"
       aria-label={`Jugando ${game.name}`}
-      className="fixed inset-0 z-[100] flex h-dvh w-screen flex-col overflow-hidden bg-[#1a1442] text-white"
+      className="fixed inset-0 z-[100] flex h-dvh w-screen flex-col overflow-hidden bg-[var(--navy)] text-white"
     >
       {/* Fondo atmosférico en menú; en partida activa fondo puro #1a1442 del juego */}
       {view !== 'playing_solo' && view !== 'playing_room' && game.coverImage ? (
@@ -618,7 +740,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#1a1442]/85 via-[#1a1442]/85 to-[#1a1442]/95"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[var(--navy)]/85 via-[var(--navy)]/85 to-[var(--navy)]/95"
           />
         </>
       ) : view !== 'playing_solo' && view !== 'playing_room' ? (
@@ -645,7 +767,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
               Modos
             </button>
           )}
-          <span className="text-xs font-extrabold uppercase tracking-wider text-[#ffcf5a]/90 sm:text-sm">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--gold)]/90 sm:text-sm">
             {game.name}
           </span>
         </div>
@@ -669,9 +791,9 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
             type="button"
             onClick={onClose}
             aria-label="Salir del juego"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#4a3f94] bg-[#241c55]/90 px-3 py-1.5 text-xs font-extrabold text-white transition hover:border-[#ff8a6b] hover:bg-[#2b2363]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#4a3f94] bg-[#241c55]/90 px-3 py-1.5 text-xs font-extrabold text-white transition hover:border-[var(--coral)] hover:bg-[#2b2363]"
           >
-            <X className="h-4 w-4 text-[#ff8a6b]" aria-hidden="true" />
+            <X className="h-4 w-4 text-[var(--coral)]" aria-hidden="true" />
             Salir
           </button>
         </div>
@@ -695,7 +817,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
           {view === 'menu' && (
             <div className="space-y-8 text-center">
               <div className="space-y-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2b2363] px-4 py-1.5 text-xs font-bold text-[#8ff0d6]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2b2363] px-4 py-1.5 text-xs font-bold text-[var(--mint)]">
                   Elegí cómo querés jugar
                 </span>
                 <h2 className="text-3xl font-extrabold tracking-tight sm:text-5xl">
@@ -714,13 +836,13 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
                       setSoloNotice(null);
                       setView('individual');
                     }}
-                    className="group flex flex-col items-center justify-between gap-4 rounded-[22px] border-2 border-[#ffcf5a] bg-[#241c55] p-6 text-center shadow-[0_6px_0_#b8892a] transition hover:-translate-y-1 active:translate-y-0.5"
+                    className="group flex flex-col items-center justify-between gap-4 rounded-[22px] border-2 border-[var(--gold)] bg-[#241c55] p-6 text-center shadow-[0_6px_0_var(--gold2)] transition hover:-translate-y-1 active:translate-y-0.5"
                   >
-                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#ffcf5a] text-[#1a1442]">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--gold)] text-[var(--navy)]">
                       <User className="h-7 w-7" aria-hidden="true" />
                     </span>
                     <div className="space-y-1">
-                      <p className="text-xl font-extrabold text-[#ffcf5a]">Individual</p>
+                      <p className="text-xl font-extrabold text-[var(--gold)]">Individual</p>
                       <p className="text-xs leading-relaxed text-[#c9c2f0]">
                         Jugá solo a tu ritmo o en modo práctica libre.
                       </p>
@@ -734,13 +856,13 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
                     setCreateNotice(null);
                     setView('create');
                   }}
-                  className="group flex flex-col items-center justify-between gap-4 rounded-[22px] border-2 border-[#8ff0d6] bg-[#241c55] p-6 text-center shadow-[0_6px_0_#3fae94] transition hover:-translate-y-1 active:translate-y-0.5"
+                  className="group flex flex-col items-center justify-between gap-4 rounded-[22px] border-2 border-[var(--mint)] bg-[#241c55] p-6 text-center shadow-[0_6px_0_var(--mint2)] transition hover:-translate-y-1 active:translate-y-0.5"
                 >
-                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#8ff0d6] text-[#1a1442]">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--mint)] text-[var(--navy)]">
                     <Users className="h-7 w-7" aria-hidden="true" />
                   </span>
                   <div className="space-y-1">
-                    <p className="text-xl font-extrabold text-[#8ff0d6]">Crear sala</p>
+                    <p className="text-xl font-extrabold text-[var(--mint)]">Crear sala</p>
                     <p className="text-xs leading-relaxed text-[#c9c2f0]">
                       Armá una partida para amigos, familia o proyector.
                     </p>
@@ -755,7 +877,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
                   }}
                   className="group flex flex-col items-center justify-between gap-4 rounded-[22px] border-2 border-[#4a3f94] bg-[#241c55] p-6 text-center shadow-[0_6px_0_#2b2363] transition hover:-translate-y-1 hover:border-[#6b5fc4] active:translate-y-0.5"
                 >
-                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#2b2363] text-[#ffcf5a]">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#2b2363] text-[var(--gold)]">
                     <QrCode className="h-7 w-7" aria-hidden="true" />
                   </span>
                   <div className="space-y-1">
@@ -775,7 +897,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
               className="mx-auto max-w-2xl space-y-5 rounded-[24px] border-2 border-[#4a3f94] bg-[#241c55]/90 p-6"
             >
               <div className="space-y-1">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2b2363] px-3 py-1 text-xs font-bold text-[#ffcf5a]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2b2363] px-3 py-1 text-xs font-bold text-[var(--gold)]">
                   <User className="h-3.5 w-3.5" aria-hidden="true" />
                   Modo individual
                 </span>
@@ -785,14 +907,14 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
               {renderConfigFields('solo')}
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button type="submit" disabled={startingSolo} className="btn-gold text-base disabled:opacity-50">
+                <button type="submit" disabled={startingSolo} className="btn-gold btn-lg disabled:opacity-50">
                   <Play className="h-4 w-4 fill-current" aria-hidden="true" />
                   {startingSolo ? 'Iniciando…' : 'Comenzar ahora'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setView('menu')}
-                  className="rounded-[14px] border-2 border-[#4a3f94] px-4 py-3 text-sm font-semibold text-[#c9c2f0] hover:bg-[#2b2363]"
+                  className="btn-ghost-dark"
                 >
                   Cambiar modo
                 </button>
@@ -801,7 +923,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
               {soloNotice && (
                 <p
                   role="status"
-                  className="rounded-2xl bg-[#8ff0d6] p-3.5 text-xs font-bold leading-relaxed text-[#1a1442]"
+                  className="rounded-2xl bg-[var(--mint)] p-3.5 text-xs font-bold leading-relaxed text-[var(--navy)]"
                 >
                   {soloNotice}
                 </p>
@@ -829,7 +951,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
               className="mx-auto max-w-2xl space-y-5 rounded-[24px] border-2 border-[#4a3f94] bg-[#241c55]/90 p-6"
             >
               <div className="space-y-1">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2b2363] px-3 py-1 text-xs font-bold text-[#8ff0d6]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2b2363] px-3 py-1 text-xs font-bold text-[var(--mint)]">
                   <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
                   Crear sala en vivo
                 </span>
@@ -847,7 +969,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
                   id="overlay-modality"
                   value={modality}
                   onChange={(e) => setModality(e.target.value as GameModality)}
-                  className="w-full rounded-xl border-2 border-[#4a3f94] bg-[#1a1442] px-3.5 py-2.5 text-sm font-bold text-white focus:border-[#ffcf5a] focus:outline-none"
+                  className="w-full rounded-xl border-2 border-[#4a3f94] bg-[var(--navy)] px-3.5 py-2.5 text-sm font-bold text-white focus:border-[var(--gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
                 >
                   {(groupModalities.length > 0 ? groupModalities : game.modalities).map((m) => (
                     <option key={m} value={m}>
@@ -857,12 +979,12 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
                 </select>
               </div>
 
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border-2 border-[#4a3f94] bg-[#1a1442]/70 p-3.5 text-sm font-semibold text-white">
+              <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border-2 border-[#4a3f94] bg-[var(--navy)]/70 p-3.5 text-sm font-semibold text-white">
                 <input
                   type="checkbox"
                   checked={teamsEnabled}
                   onChange={(e) => setTeamsEnabled(e.target.checked)}
-                  className="h-4 w-4 accent-[#ffcf5a]"
+                  className="h-4 w-4 accent-[var(--gold)]"
                 />
                 <span>Activar equipos automáticos (Equipo Dorado vs Equipo Menta)</span>
               </label>
@@ -876,14 +998,14 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button type="submit" disabled={creatingRoom} className="btn-mint text-base disabled:opacity-50">
+                <button type="submit" disabled={creatingRoom} className="btn-mint btn-lg disabled:opacity-50">
                   <PlusCircle className="h-4 w-4" aria-hidden="true" />
                   {creatingRoom ? 'Creando sala…' : 'Abrir sala'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setView('menu')}
-                  className="rounded-[14px] border-2 border-[#4a3f94] px-4 py-3 text-sm font-semibold text-[#c9c2f0] hover:bg-[#2b2363]"
+                  className="btn-ghost-dark"
                 >
                   Cambiar modo
                 </button>
@@ -892,7 +1014,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
               {createNotice && (
                 <p
                   role="status"
-                  className="rounded-2xl bg-[#8ff0d6] p-3.5 text-xs font-bold leading-relaxed text-[#1a1442]"
+                  className="rounded-2xl bg-[var(--mint)] p-3.5 text-xs font-bold leading-relaxed text-[var(--navy)]"
                 >
                   {createNotice}
                 </p>
@@ -906,7 +1028,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
               className="mx-auto max-w-md space-y-4 rounded-[24px] border-2 border-[#4a3f94] bg-[#241c55]/90 p-6"
             >
               <div className="space-y-1 text-center">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2b2363] px-3 py-1 text-xs font-bold text-[#ffcf5a]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2b2363] px-3 py-1 text-xs font-bold text-[var(--gold)]">
                   <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
                   Unirse a sala
                 </span>
@@ -923,7 +1045,7 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
                   onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 6))}
                   placeholder="482910"
                   autoComplete="off"
-                  className="w-full rounded-[14px] border-2 border-[#4a3f94] bg-[#1a1442] px-4 py-3 text-center font-mono text-2xl font-extrabold tracking-[0.28em] text-white uppercase focus:border-[#ffcf5a] focus:outline-none"
+                  className="w-full rounded-[14px] border-2 border-[#4a3f94] bg-[var(--navy)] px-4 py-3 text-center font-mono text-2xl font-extrabold tracking-[0.28em] text-white uppercase focus:border-[var(--gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
                 />
               </div>
 
@@ -937,11 +1059,11 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
                   onChange={(e) => setNickname(e.target.value.slice(0, 25))}
                   placeholder="Ej: Pastora Marcela"
                   autoComplete="off"
-                  className="w-full rounded-[14px] border-2 border-[#4a3f94] bg-[#1a1442] px-4 py-3 text-base font-semibold text-white focus:border-[#ffcf5a] focus:outline-none"
+                  className="w-full rounded-[14px] border-2 border-[#4a3f94] bg-[var(--navy)] px-4 py-3 text-base font-semibold text-white focus:border-[var(--gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
                 />
               </div>
 
-              <button type="submit" disabled={joiningRoom} className="btn-gold w-full py-3.5 text-base disabled:opacity-50">
+              <button type="submit" disabled={joiningRoom} className="btn-gold btn-lg w-full disabled:opacity-50">
                 {joiningRoom ? 'Entrando…' : 'Entrar a la sala'}
               </button>
 
@@ -950,8 +1072,8 @@ export function GameOverlay({ game, onClose }: GameOverlayProps) {
                   role="status"
                   className={`rounded-2xl p-3.5 text-xs font-bold leading-relaxed ${
                     joinNotice.kind === 'ok'
-                      ? 'bg-[#8ff0d6] text-[#1a1442]'
-                      : 'border-2 border-[#ff8a6b] bg-[#1a1442] text-[#ff8a6b]'
+                      ? 'bg-[var(--mint)] text-[var(--navy)]'
+                      : 'border-2 border-[var(--coral)] bg-[var(--navy)] text-[var(--coral)]'
                   }`}
                 >
                   {joinNotice.text}

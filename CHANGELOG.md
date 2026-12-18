@@ -2,6 +2,18 @@
 
 Todos los cambios relevantes del proyecto se registran aquí.
 
+## [Sin publicar]
+
+### Cambiado
+- **Documentación de desarrollo de juegos reunida en `docs/juegos/`** (índice, contrato `GameModule`, motor, pantalla de entrada y estética, seguridad, checklist de conformidad, plantilla y catálogo). Se movieron `GAME_DEVELOPMENT.md`, `GAME_ENGINE.md` y `docs/games/mil-razones.md`.
+- **Decisión de diseño:** los modos de juego (Individual, Crear sala, Unirse) viven dentro de cada juego, con su estética propia; "Iniciar juego" abre el juego directamente.
+- **Decisión de diseño:** no hay lista de salas abiertas; los juegos que lo soporten ofrecen **Encontrar rival** (emparejamiento), pendiente de definir por seguridad con menores. El juego ya no pide apodo ni avatar: los toma de la sesión. `/unirse` queda como puerta técnica solo con el código.
+- **Decisión de diseño:** la ventana de detalle del juego pasa a ser una vista rápida (sin "Cómo se juega" ni etiquetas largas) con enlace a la ficha completa, que conserva todo el detalle.
+- **Decisión de diseño:** quien llega sin sesión (por ejemplo, con un QR) pasa por la pantalla **"Antes de entrar"** (apodo y avatar de invitado, o iniciar sesión / crear cuenta) antes de abrir el juego, conservando el destino y el código.
+
+### Agregado
+- **Conformidad de juegos:** un juego no se puede jugar hasta cumplir el checklist de 13 ítems (`src/game-engine/conformance.ts`), con bloqueo en servidor, interfaz y pruebas (`tests/game-conformance.test.ts`).
+
 ## [0.4.0-multiplayer] - 2026-12-15
 
 ### Agregado
@@ -15,7 +27,7 @@ Todos los cambios relevantes del proyecto se registran aquí.
 
 ### Agregado
 - **Fase 03 (Game Engine + primer juego jugable)**:
-  - Documento rector [GAME_ENGINE.md](./GAME_ENGINE.md) y especificación [docs/games/mil-razones.md](./docs/games/mil-razones.md).
+  - Documento rector [docs/juegos/02-motor-de-juego.md](./docs/juegos/02-motor-de-juego.md) y especificación [docs/juegos/catalogo/mil-razones.md](./docs/juegos/catalogo/mil-razones.md).
   - Motor autoritativo agnóstico en servidor (`src/game-engine/runtime.ts`, `scoring.ts`, `session-store.ts`, `adapters.ts`) con idempotencia por `submissionId`, validación de tiempo, token por sesión y garantía de cero filtración de respuestas en fase `activa`.
   - APIs del motor: `POST /api/game-sessions`, `GET /api/game-sessions/[id]`, `POST /api/game-sessions/[id]/answer`, `/reveal` y `/next`.
   - Juego **Mil Razones** (`src/games/mil-razones/`) migrado del prototipo legacy con sus 16 desafíos bíblicos, normalización NFD, ronda doble final ×2, portada 2D propia y jugador completo dentro del overlay **Iniciar juego** (`src/components/MilRazonesPlayer.tsx`).
@@ -37,7 +49,7 @@ Todos los cambios relevantes del proyecto se registran aquí.
 
 ### Agregado
 - **Fase 01 (Foundation)** de la plataforma **DelaGames** sobre Next.js (App Router), React, TypeScript estricto, Tailwind CSS y Vitest.
-- Documentación fundacional: `SPECIFICATION.md`, `ARCHITECTURE.md`, `GAME_DEVELOPMENT.md`, `SECURITY.md`, `ROADMAP.md`, `docs/SUPABASE_SETUP.md` y `.env.example`.
+- Documentación fundacional: `SPECIFICATION.md`, `ARCHITECTURE.md`, `docs/juegos/`, `SECURITY.md`, `ROADMAP.md`, `docs/SUPABASE_SETUP.md` y `.env.example`.
 - Esquema inicial reproducible de PostgreSQL con Row Level Security (`supabase/migrations/0001_foundation.sql`) y seed de desarrollo (`supabase/seed/dev_seed.sql`).
 - Contrato común `GameModule` y registro validado (`src/game-engine/`), definiciones iniciales en borrador de los 3 juegos MVP (`trivia`, `codigo-biblico`, `verdadero-falso`).
 - Modelo de autorización RBAC (`src/auth/permissions.ts`) y contrato del motor multijugador (`src/multiplayer/types.ts`).

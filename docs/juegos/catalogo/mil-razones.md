@@ -38,8 +38,21 @@ La última ronda de cada partida es siempre la **Ronda doble (`×2`)**: `MISERIC
   - Cita bíblica y versículo correspondiente.
 - Al finalizar todas las rondas se muestra puntaje total, cantidad de aciertos, mejor racha y resumen de las palabras descubiertas.
 
-## 5. Integración con el Game Engine
+## 5. Pantalla de entrada y estética
 
-Cumple íntegramente el contrato `GameEngineAdapter` definido en [GAME_ENGINE.md](../../GAME_ENGINE.md):
+Debe cumplir [03 · Pantalla de entrada y estética](../03-pantalla-de-entrada-y-estetica.md) (**pendiente de implementar**; hoy el juego pasa por el menú de modos de la plataforma): al tocar **Iniciar juego** se abre el juego, y su primera pantalla ofrece los dos modos que soporta, **Individual** y **Sala** (crear o unirse con código), con la estética propia de Mil Razones.
+
+- **Fondo y paneles:** azul noche `#1a1442`, paneles `#241c55`, bordes `#4a3f94`, línea punteada `#6b5fc4`.
+- **Fichas:** doradas `#ffcf5a` con sombra `#b8892a`; menta `#8ff0d6` con sombra `#3fae94` cuando la letra está completa. Texto `#1a1442`, peso 800.
+- **Casilleros vacíos:** borde punteado `#6b5fc4`, texto menta. Son también el **campo del código de sala** (seis casilleros).
+- **Botones:** 3D, dorado para la acción principal (Jugar solo) y menta para Crear sala; contorno punteado para Unirme.
+- **Tipografía:** Lexend. Reloj en anillo circular menta.
+- Componentes existentes: `.letter-tile`, `.letter-tile-mint`, `.letter-tile-gap`, `.mr-tiles` y `.btn-gold` / `.btn-mint` / `.btn-ghost-dark` en `src/app/globals.css`.
+
+Estado: hay una pantalla de **ejemplo** en el canvas de diseño (título armado con fichas, tres botones Jugar solo / Crear sala / Unirme y el código en seis casilleros punteados). Es solo una referencia: el diseño definitivo de Mil Razones se hace más adelante.
+
+## 6. Integración con el Game Engine
+
+Cumple íntegramente el contrato `GameEngineAdapter` definido en [02 · Motor de juego](../02-motor-de-juego.md):
 - Las palabras y versículos nunca viajan al cliente durante la fase `activa`.
 - Toda validación, normalización y puntaje corren en servidor con idempotencia por `submissionId`.

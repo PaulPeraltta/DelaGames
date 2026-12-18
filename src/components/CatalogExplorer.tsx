@@ -132,7 +132,7 @@ export function CatalogExplorer({ games }: CatalogExplorerProps) {
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             <span>Filtros</span>
             {activeFilterCount > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#1a1442] px-1 text-[11px] font-extrabold text-[#ffcf5a]">
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#1a1442] px-1 text-xs font-extrabold text-[#ffcf5a]">
                 {activeFilterCount}
               </span>
             )}
@@ -143,9 +143,9 @@ export function CatalogExplorer({ games }: CatalogExplorerProps) {
             <button
               type="button"
               onClick={resetFilters}
-              className="btn-ghost hidden py-2.5 text-sm md:inline-flex"
+              className="btn-ghost hidden md:inline-flex"
             >
-              <X className="h-4 w-4 text-[var(--coral)]" aria-hidden="true" />
+              <X className="h-4 w-4 text-[var(--danger-text)]" aria-hidden="true" />
               Limpiar filtros
             </button>
           )}
@@ -159,16 +159,16 @@ export function CatalogExplorer({ games }: CatalogExplorerProps) {
                 key={chip.key}
                 type="button"
                 onClick={chip.clear}
-                className="inline-flex items-center gap-1 rounded-full bg-[var(--dim)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink)]"
+                className="inline-flex items-center gap-1 rounded-full bg-[var(--dim)] px-2.5 py-1 text-xs font-bold text-[var(--ink)]"
               >
                 <span>{chip.label}</span>
-                <X className="h-3 w-3 text-[var(--coral)]" aria-hidden="true" />
+                <X className="h-3 w-3 text-[var(--danger-text)]" aria-hidden="true" />
               </button>
             ))}
             <button
               type="button"
               onClick={resetFilters}
-              className="px-1.5 py-1 text-[11px] font-bold text-[var(--coral)] underline"
+              className="px-1.5 py-1 text-xs font-bold text-[var(--danger-text)] underline"
             >
               Limpiar
             </button>
@@ -257,7 +257,7 @@ export function CatalogExplorer({ games }: CatalogExplorerProps) {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="text-xs font-bold text-[var(--coral)]"
+                className="text-xs font-bold text-[var(--danger-text)]"
               >
                 Limpiar todo
               </button>
@@ -267,7 +267,7 @@ export function CatalogExplorer({ games }: CatalogExplorerProps) {
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(false)}
-              className="btn-gold py-1.5 px-4 text-xs"
+              className="btn-gold"
             >
               Ver resultados ({filtered.length})
             </button>
@@ -277,7 +277,7 @@ export function CatalogExplorer({ games }: CatalogExplorerProps) {
 
       <div className="flex items-center justify-between text-xs text-[var(--soft)] sm:text-sm">
         <p className="inline-flex items-center gap-1.5 font-semibold">
-          <Filter className="h-4 w-4 text-[var(--gold2)] dark:text-[var(--gold)]" aria-hidden="true" />
+          <Filter className="h-4 w-4 text-[var(--gold-text)]" aria-hidden="true" />
           Mostrando <strong className="text-[var(--ink)]">{filtered.length}</strong> de{' '}
           {games.length} juegos
         </p>
@@ -291,7 +291,7 @@ export function CatalogExplorer({ games }: CatalogExplorerProps) {
           <p className="mt-1 text-sm text-[var(--soft)]">
             Probá limpiar algún filtro o buscar con otra palabra clave.
           </p>
-          <button type="button" onClick={resetFilters} className="btn-gold mt-5 text-sm">
+          <button type="button" onClick={resetFilters} className="btn-gold mt-5">
             Ver todos los juegos
           </button>
         </div>

@@ -44,7 +44,7 @@ export function SiteHeader() {
             <span className="text-xl font-extrabold tracking-tight text-[#1a1442] dark:text-[var(--gold)]">
               DELAGAMES
             </span>
-            <span className="mt-0.5 text-[11px] font-semibold text-[var(--soft)]">
+            <span className="mt-0.5 text-xs font-semibold text-[var(--soft)]">
               Youth Up · Del.A
             </span>
           </span>
@@ -76,7 +76,7 @@ export function SiteHeader() {
           <Link
             href="/admin"
             title="Panel administrativo (requiere rol autorizado)"
-            className="hidden items-center gap-1.5 rounded-xl border-2 border-[var(--line)] bg-[var(--panel)] px-3 py-1.5 text-sm font-semibold text-[var(--soft)] transition hover:border-[var(--dash)] hover:text-[var(--ink)] md:inline-flex"
+            className="hidden min-h-11 items-center gap-1.5 rounded-xl border-2 border-[var(--line)] bg-[var(--panel)] px-3 py-1.5 text-sm font-semibold text-[var(--soft)] transition hover:border-[var(--dash)] hover:text-[var(--ink)] md:inline-flex"
           >
             <Shield className="h-4 w-4" aria-hidden="true" />
             <span>Admin</span>
@@ -87,7 +87,7 @@ export function SiteHeader() {
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
-            className="inline-flex items-center justify-center rounded-xl border-2 border-[var(--line)] bg-[var(--panel)] p-2 text-[var(--ink)] lg:hidden"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border-2 border-[var(--line)] bg-[var(--panel)] p-2 text-[var(--ink)] lg:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -122,7 +122,7 @@ export function SiteHeader() {
             <Link
               href="/admin"
               onClick={() => setOpen(false)}
-              className="mt-1 inline-flex items-center gap-2 rounded-xl border-2 border-[var(--line)] px-3.5 py-2.5 text-sm font-semibold text-[var(--soft)]"
+              className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-[var(--line)] px-3.5 py-2.5 text-sm font-semibold text-[var(--soft)]"
             >
               <Shield className="h-4 w-4" aria-hidden="true" />
               <span>Administración</span>

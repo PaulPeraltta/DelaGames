@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import { Clock, Play, Users } from 'lucide-react';
-import { GameDetailModal, GameOverlay } from './GameLauncher';
+import { GameDetailModal, GameOverlay, launchBadgeLabel } from './GameLauncher';
 import type { GameModule } from '@/game-engine/types';
 import { DIFFICULTY_LABELS } from '@/types/domain';
 import { cn } from '@/utils/cn';
@@ -40,21 +40,21 @@ export function GameCard({ game, className }: GameCardProps) {
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1a1442]/85 via-[#1a1442]/15 to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--navy)]/85 via-[var(--navy)]/15 to-transparent"
               />
             </>
           )}
 
           <div className="relative z-10 flex items-center justify-between gap-1.5">
-            <span className="truncate rounded-full bg-[#1a1442]/75 px-2 py-0.5 text-[10px] font-bold text-[var(--mint)] backdrop-blur-sm sm:px-2.5 sm:py-1 sm:text-[11px]">
+            <span className="truncate rounded-full bg-[var(--navy)]/75 px-2 py-0.5 text-xs font-bold text-[var(--mint)] backdrop-blur-sm sm:px-2.5 sm:py-1">
               {game.theme.mood}
             </span>
-            {game.isSampleData ? (
-              <span className="shrink-0 rounded-full bg-[var(--gold)] px-2 py-0.5 text-[10px] font-extrabold text-[#1a1442] shadow-[0_2px_0_var(--gold2)] sm:px-2.5 sm:text-[11px]">
-                Beta
+            {launchBadgeLabel(game) !== 'Jugable' ? (
+              <span className="shrink-0 rounded-full bg-[var(--gold)] px-2 py-0.5 text-xs font-extrabold text-[var(--navy)] shadow-[0_2px_0_var(--gold2)] sm:px-2.5">
+                {launchBadgeLabel(game)}
               </span>
             ) : (
-              <span className="shrink-0 rounded-full bg-[var(--mint)] px-2 py-0.5 text-[10px] font-extrabold text-[#1a1442] shadow-[0_2px_0_var(--mint2)] sm:px-2.5 sm:text-[11px]">
+              <span className="shrink-0 rounded-full bg-[var(--mint)] px-2 py-0.5 text-xs font-extrabold text-[var(--navy)] shadow-[0_2px_0_var(--mint2)] sm:px-2.5">
                 Jugable
               </span>
             )}
@@ -71,7 +71,7 @@ export function GameCard({ game, className }: GameCardProps) {
             </div>
             <span
               aria-hidden="true"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--gold)] text-[#1a1442] shadow-[0_3px_0_var(--gold2)] transition group-hover:scale-105 sm:h-10 sm:w-10"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--gold)] text-[var(--navy)] shadow-[0_3px_0_var(--gold2)] transition group-hover:scale-105 sm:h-10 sm:w-10"
             >
               <Play className="h-4 w-4 fill-current sm:h-5 sm:w-5" />
             </span>
@@ -83,13 +83,13 @@ export function GameCard({ game, className }: GameCardProps) {
             {game.shortDescription}
           </p>
 
-          <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[var(--soft)] sm:text-xs">
+          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--soft)]">
             <span className="inline-flex items-center gap-1">
-              <Users className="h-3.5 w-3.5 shrink-0 text-[var(--mint2)] dark:text-[var(--mint)]" aria-hidden="true" />
+              <Users className="h-3.5 w-3.5 shrink-0 text-[var(--mint-text)]" aria-hidden="true" />
               {game.minPlayers}–{game.maxPlayers}
             </span>
             <span className="inline-flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--gold2)] dark:text-[var(--gold)]" aria-hidden="true" />
+              <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--gold-text)]" aria-hidden="true" />
               ~{game.estimatedMinutes}m
             </span>
           </div>

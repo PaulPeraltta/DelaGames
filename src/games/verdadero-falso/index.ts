@@ -76,6 +76,7 @@ export const verdaderoFalsoModule: GameModule = {
     events: ['statement:started', 'choice:submitted', 'statement:revealed', 'game:finished'],
     stateTransitions: ['espera->cuenta_regresiva', 'cuenta_regresiva->partida', 'partida->finalizada'],
   },
+  conformance: {},
   isFeatured: true,
   isSampleData: true,
 };

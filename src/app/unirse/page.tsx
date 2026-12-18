@@ -136,7 +136,7 @@ function JoinRoomContent() {
         <button
           type="submit"
           disabled={joining}
-          className="btn-gold w-full py-3.5 text-base disabled:opacity-50"
+          className="btn-gold btn-lg w-full disabled:opacity-50"
         >
           {joining ? 'Entrando…' : 'Entrar al juego'}
         </button>
@@ -144,7 +144,7 @@ function JoinRoomContent() {
         {error && (
           <p
             role="alert"
-            className="rounded-2xl border-2 border-[var(--coral)] bg-[var(--dim)] p-3.5 text-xs font-bold leading-relaxed text-[var(--coral)]"
+            className="rounded-2xl border-2 border-[var(--coral)] bg-[var(--dim)] p-3.5 text-xs font-bold leading-relaxed text-[var(--danger-text)]"
           >
             {error}
           </p>

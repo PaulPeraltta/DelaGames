@@ -30,7 +30,7 @@ export default async function HomePage() {
   return (
     <div className="space-y-9">
       {/* Banner principal compacto: noticia / juego destacado */}
-      <section className="relative overflow-hidden rounded-[24px] border-2 border-[#4a3f94] bg-[#1a1442] px-5 py-6 text-white shadow-lg sm:px-8 sm:py-7">
+      <section className="relative overflow-hidden rounded-[24px] border-2 border-[#4a3f94] bg-[var(--navy)] px-5 py-6 text-white shadow-lg sm:px-8 sm:py-7">
         {spotlight?.coverImage ? (
           <>
             <Image
@@ -43,7 +43,7 @@ export default async function HomePage() {
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#1a1442] via-[#1a1442]/75 to-transparent"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--navy)] via-[var(--navy)]/75 to-transparent"
             />
           </>
         ) : (
@@ -56,18 +56,18 @@ export default async function HomePage() {
         <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div className="max-w-2xl space-y-3">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2b2363] px-3 py-1 text-xs font-bold text-[#8ff0d6]">
-                <Sparkles className="h-3.5 w-3.5 text-[#ffcf5a]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2b2363] px-3 py-1 text-xs font-bold text-[var(--mint)]">
+                <Sparkles className="h-3.5 w-3.5 text-[var(--gold)]" aria-hidden="true" />
                 Novedad · Plataforma Del.A en construcción
               </span>
               <div className="hidden items-center gap-1 sm:flex" aria-hidden="true">
                 {MINI_TILES.map((t, idx) => (
                   <span
                     key={idx}
-                    className={`inline-flex h-6 w-6 items-center justify-center rounded-md text-xs font-extrabold text-[#1a1442] ${
+                    className={`inline-flex h-6 w-6 items-center justify-center rounded-md text-xs font-extrabold text-[var(--navy)] ${
                       t.mint
-                        ? 'bg-[#8ff0d6] shadow-[0_2px_0_#3fae94]'
-                        : 'bg-[#ffcf5a] shadow-[0_2px_0_#b8892a]'
+                        ? 'bg-[var(--mint)] shadow-[0_2px_0_var(--mint2)]'
+                        : 'bg-[var(--gold)] shadow-[0_2px_0_var(--gold2)]'
                     }`}
                   >
                     {t.ch}
@@ -79,7 +79,7 @@ export default async function HomePage() {
             <h1 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
               {spotlight ? (
                 <>
-                  Destacado: <span className="text-[#ffcf5a]">{spotlight.name}</span>
+                  Destacado: <span className="text-[var(--gold)]">{spotlight.name}</span>
                 </>
               ) : (
                 'Elegí un juego y armá tu sala en segundos'
@@ -99,7 +99,7 @@ export default async function HomePage() {
                 <GameLauncherButton
                   game={spotlight}
                   label="Iniciar juego"
-                  className="btn-gold text-sm"
+                  className="btn-gold"
                 />
                 <GameDetailsButton game={spotlight} label="Ver detalles" />
               </>
@@ -190,7 +190,7 @@ export default async function HomePage() {
               </span>
               <div className="mt-4">
                 <p className="text-sm font-extrabold leading-tight">{cat.label}</p>
-                <p className="mt-0.5 text-[11px] font-semibold text-white/80">
+                <p className="mt-0.5 text-xs font-semibold text-white/80">
                   {cat.count === 0
                     ? 'Próximamente'
                     : cat.count === 1

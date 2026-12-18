@@ -100,7 +100,7 @@ export default async function GameDetailPage({ params }: GameDetailPageProps) {
             <GameLauncherButton
               game={game}
               label="Iniciar juego"
-              className="btn-gold w-full px-8 py-4 text-base sm:w-auto sm:text-lg"
+              className="btn-gold btn-lg w-full sm:w-auto"
             />
           </div>
         </div>
@@ -128,13 +128,13 @@ export default async function GameDetailPage({ params }: GameDetailPageProps) {
           <dl className="mt-4 space-y-3">
             <div className="flex items-center justify-between">
               <dt className="inline-flex items-center gap-1.5 text-[var(--soft)]">
-                <Clock className="h-4 w-4 text-[var(--gold2)] dark:text-[var(--gold)]" aria-hidden="true" /> Duración
+                <Clock className="h-4 w-4 text-[var(--gold-text)]" aria-hidden="true" /> Duración
               </dt>
               <dd className="font-bold text-[var(--ink)]">~{game.estimatedMinutes} min</dd>
             </div>
             <div className="flex items-center justify-between">
               <dt className="inline-flex items-center gap-1.5 text-[var(--soft)]">
-                <Users className="h-4 w-4 text-[var(--mint2)] dark:text-[var(--mint)]" aria-hidden="true" /> Jugadores
+                <Users className="h-4 w-4 text-[var(--mint-text)]" aria-hidden="true" /> Jugadores
               </dt>
               <dd className="font-bold text-[var(--ink)]">
                 {game.minPlayers} a {game.maxPlayers}
@@ -146,7 +146,7 @@ export default async function GameDetailPage({ params }: GameDetailPageProps) {
             </div>
             <div className="flex items-center justify-between">
               <dt className="inline-flex items-center gap-1.5 text-[var(--soft)]">
-                <Shield className="h-4 w-4 text-[var(--coral)]" aria-hidden="true" /> Validación
+                <Shield className="h-4 w-4 text-[var(--danger-text)]" aria-hidden="true" /> Validación
               </dt>
               <dd className="font-bold text-[var(--ink)]">En servidor</dd>
             </div>
@@ -159,7 +159,7 @@ export default async function GameDetailPage({ params }: GameDetailPageProps) {
             <ul className="space-y-1.5">
               {game.modalities.map((mod) => (
                 <li key={mod} className="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[var(--mint2)] dark:text-[var(--mint)]" aria-hidden="true" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[var(--mint-text)]" aria-hidden="true" />
                   {MODALITY_LABELS[mod]}
                 </li>
               ))}

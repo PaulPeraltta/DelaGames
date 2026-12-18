@@ -1,6 +1,6 @@
 -- =============================================================================
 -- DelaGames — Migración 0001: Esquema base (Fase 01 — Foundation)
--- Referencia: SPECIFICATION.md (§2.2, §2.3, §4.5, §5, §8.4, §8.6)
+-- Referencia: docs/producto/SPECIFICATION.md (§2.2, §2.3, §4.5, §5, §8.4, §8.6)
 -- Principios: RLS activado por defecto en todas las tablas, privilegio mínimo,
 -- privacidad por defecto y trazabilidad administrativa.
 -- =============================================================================

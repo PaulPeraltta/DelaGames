@@ -1,6 +1,6 @@
 # Seguridad y privacidad — DelaGames
 
-> La seguridad y la privacidad se aplican desde **Fase 01 (Foundation)** y no se postergan al final (§8.6 y §9.2 de [SPECIFICATION.md](./SPECIFICATION.md)).
+> La seguridad y la privacidad se aplican desde **Fase 01 (Foundation)** y no se postergan al final (§8.6 y §9.2 de [SPECIFICATION.md](../producto/SPECIFICATION.md)).
 
 ## 1. Modelo de autorización (RBAC + RLS)
 

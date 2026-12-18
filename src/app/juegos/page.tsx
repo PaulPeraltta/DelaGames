@@ -24,8 +24,8 @@ export default async function GamesCatalogPage() {
           </p>
         </div>
 
-        <Link href="/categorias" className="btn-ghost shrink-0 py-2.5 text-sm">
-          <Compass className="h-4 w-4 text-[var(--mint2)] dark:text-[var(--mint)]" aria-hidden="true" />
+        <Link href="/categorias" className="btn-ghost shrink-0">
+          <Compass className="h-4 w-4 text-[var(--mint-text)]" aria-hidden="true" />
           Ver categorías
         </Link>
       </div>

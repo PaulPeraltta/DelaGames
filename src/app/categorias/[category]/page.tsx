@@ -67,10 +67,10 @@ export default async function CategoryDetailPage({ params }: CategoryDetailPageP
             ver el catálogo completo.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <Link href="/juegos" className="btn-gold text-sm">
+            <Link href="/juegos" className="btn-gold">
               Ver todos los juegos
             </Link>
-            <Link href="/feedback" className="btn-ghost text-sm">
+            <Link href="/feedback" className="btn-ghost">
               <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
               Sugerir un juego
             </Link>

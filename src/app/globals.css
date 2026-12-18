@@ -30,6 +30,14 @@
   --brand-accent: var(--gold);
   --pill-bg: #1a1442;
   --pill-fg: var(--mint);
+
+  /* Variantes accesibles para texto/iconos sobre fondo claro (>=4.5:1) */
+  --danger-text: #b3361a;
+  --mint-text: #1f6f5c;
+  --gold-text: #7a5a10;
+  --border-strong: #8d81d6;
+  --navy: #1a1442;
+  --tile-gap-border: #8d81d6;
 }
 
 .dark {
@@ -56,6 +64,13 @@
   --brand-accent: var(--gold);
   --pill-bg: var(--dim);
   --pill-fg: var(--mint);
+
+  --danger-text: var(--coral);
+  --mint-text: var(--mint);
+  --gold-text: var(--gold);
+  --border-strong: var(--dash);
+  --navy: #1a1442;
+  --tile-gap-border: #6b5fc4;
 }
 
 html {
@@ -84,12 +99,45 @@ body {
   gap: 0.5rem;
   font-weight: 800;
   border-radius: 14px;
-  padding: 0.72rem 1.25rem;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  padding: 0.6rem 1.25rem;
   background-color: var(--gold);
   color: #1a1442;
   box-shadow: 0 5px 0 var(--gold2);
   transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
   cursor: pointer;
+}
+
+/* Tamaños: normal (44px) y grande (52px, CTAs primarios). No sobrescribir padding/texto en cada uso. */
+.btn-lg {
+  min-height: 3.25rem;
+  font-size: 1.0625rem;
+  padding: 0.75rem 1.75rem;
+}
+
+/* Botón secundario para zonas oscuras fijas (juegos) */
+.btn-ghost-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  border-radius: 14px;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  padding: 0.6rem 1.25rem;
+  border: 2px solid #4a3f94;
+  color: #c9c2f0;
+  transition: background-color 140ms ease, color 140ms ease;
+  cursor: pointer;
+}
+
+.btn-ghost-dark:hover {
+  background-color: #2b2363;
+  color: #ffffff;
 }
 
 .btn-gold:hover {
@@ -108,7 +156,10 @@ body {
   gap: 0.5rem;
   font-weight: 800;
   border-radius: 14px;
-  padding: 0.72rem 1.25rem;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  padding: 0.6rem 1.25rem;
   background-color: var(--mint);
   color: #1a1442;
   box-shadow: 0 5px 0 var(--mint2);
@@ -132,7 +183,10 @@ body {
   gap: 0.5rem;
   font-weight: 600;
   border-radius: 14px;
-  padding: 0.72rem 1.25rem;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  padding: 0.6rem 1.25rem;
   background-color: transparent;
   color: var(--ink);
   border: 2px solid var(--line);
@@ -160,15 +214,16 @@ body {
 .game-input {
   width: 100%;
   border-radius: 14px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--border-strong);
   background-color: var(--panel);
   color: var(--ink);
   padding: 0.7rem 0.95rem;
   transition: border-color 140ms ease;
 }
 
-.game-input:focus {
-  outline: none;
+.game-input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
   border-color: var(--gold);
 }
 
@@ -253,12 +308,18 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  /* Conserva el feedback de estado (color/borde) pero quita movimiento */
+  .btn-gold:active,
+  .btn-mint:active {
+    transform: none;
+  }
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }

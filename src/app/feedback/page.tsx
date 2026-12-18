@@ -151,7 +151,7 @@ export default function FeedbackPage() {
           />
         </div>
 
-        <button type="submit" disabled={submitting} className="btn-gold text-sm disabled:opacity-50">
+        <button type="submit" disabled={submitting} className="btn-gold disabled:opacity-50">
           {submitting ? 'Enviando…' : 'Enviar feedback'}
         </button>
 
@@ -161,7 +161,7 @@ export default function FeedbackPage() {
             className={`rounded-2xl p-3.5 text-xs font-semibold leading-relaxed ${
               status.kind === 'ok'
                 ? 'bg-[var(--mint)] text-[#1a1442]'
-                : 'border-2 border-[var(--coral)] bg-[var(--dim)] text-[var(--coral)]'
+                : 'border-2 border-[var(--coral)] bg-[var(--dim)] text-[var(--danger-text)]'
             }`}
           >
             {status.text}

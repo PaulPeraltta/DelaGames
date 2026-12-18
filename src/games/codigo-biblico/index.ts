@@ -82,6 +82,7 @@ export const codigoBiblicoModule: GameModule = {
     events: ['level:started', 'hint:unlocked', 'code:submitted', 'level:revealed', 'game:finished'],
     stateTransitions: ['espera->cuenta_regresiva', 'cuenta_regresiva->partida', 'partida->finalizada'],
   },
+  conformance: {},
   isFeatured: true,
   isSampleData: true,
 };

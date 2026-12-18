@@ -71,7 +71,7 @@ export default function AccessPage() {
     if (!supabase) {
       setAccountMsg({
         kind: 'err',
-        text: 'Supabase aún no está configurado en `.env.local`. Seguí docs/SUPABASE_SETUP.md al conectar tu proyecto.',
+        text: 'Supabase aún no está configurado en `.env.local`. Seguí docs/tecnica/SUPABASE_SETUP.md al conectar tu proyecto.',
       });
       return;
     }
@@ -164,7 +164,7 @@ export default function AccessPage() {
           <button
             type="button"
             onClick={() => setTab('guest')}
-            className={tab === 'guest' ? 'btn-gold py-2.5 text-sm' : 'btn-ghost py-2.5 text-sm'}
+            className={tab === 'guest' ? 'btn-gold' : 'btn-ghost'}
           >
             <UserRound className="h-4 w-4" aria-hidden="true" />
             Invitado
@@ -172,7 +172,7 @@ export default function AccessPage() {
           <button
             type="button"
             onClick={() => setTab('account')}
-            className={tab === 'account' ? 'btn-mint py-2.5 text-sm' : 'btn-ghost py-2.5 text-sm'}
+            className={tab === 'account' ? 'btn-mint' : 'btn-ghost'}
           >
             <Mail className="h-4 w-4" aria-hidden="true" />
             Cuenta
@@ -218,7 +218,7 @@ export default function AccessPage() {
                       >
                         {av.emoji}
                       </span>
-                      <span className="truncate text-[11px] text-[var(--ink)]">{av.label}</span>
+                      <span className="truncate text-xs text-[var(--ink)]">{av.label}</span>
                     </button>
                   );
                 })}
@@ -226,12 +226,12 @@ export default function AccessPage() {
             </div>
 
             {guestError && (
-              <p role="alert" className="text-xs font-bold text-[var(--coral)]">
+              <p role="alert" className="text-xs font-bold text-[var(--danger-text)]">
                 {guestError}
               </p>
             )}
 
-            <button type="submit" className="btn-gold w-full py-3.5 text-base">
+            <button type="submit" className="btn-gold btn-lg w-full">
               Seguir como invitado
             </button>
           </form>
@@ -241,7 +241,7 @@ export default function AccessPage() {
               <p className="rounded-2xl border-2 border-[var(--line)] bg-[var(--dim)] p-3.5 text-xs font-semibold leading-relaxed text-[var(--ink)]">
                 El inicio de sesión con Google y correo se activa apenas agregues tus claves en{' '}
                 <code className="font-mono">.env.local</code> (ver{' '}
-                <code className="font-mono">docs/SUPABASE_SETUP.md</code>). Mientras tanto podés
+                <code className="font-mono">docs/tecnica/SUPABASE_SETUP.md</code>). Mientras tanto podés
                 probar todo con el modo <strong>Invitado</strong>.
               </p>
             )}
@@ -250,7 +250,7 @@ export default function AccessPage() {
               type="button"
               disabled={busy}
               onClick={handleGoogleLogin}
-              className="btn-ghost w-full py-3 text-sm font-bold disabled:opacity-50"
+              className="btn-ghost w-full font-bold disabled:opacity-50"
             >
               Continuar con Google
             </button>
@@ -337,7 +337,7 @@ export default function AccessPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="btn-mint w-full py-3 text-sm disabled:opacity-50"
+                className="btn-mint btn-lg w-full disabled:opacity-50"
               >
                 {accountMode === 'login'
                   ? 'Iniciar sesión'
@@ -352,7 +352,7 @@ export default function AccessPage() {
                   className={`rounded-2xl p-3 text-xs font-bold leading-relaxed ${
                     accountMsg.kind === 'ok'
                       ? 'bg-[var(--mint)] text-[#1a1442]'
-                      : 'border-2 border-[var(--coral)] bg-[var(--dim)] text-[var(--coral)]'
+                      : 'border-2 border-[var(--coral)] bg-[var(--dim)] text-[var(--danger-text)]'
                   }`}
                 >
                   {accountMsg.text}

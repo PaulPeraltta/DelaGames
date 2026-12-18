@@ -50,7 +50,7 @@ export default function ProfilePage() {
         <p className="text-sm text-[var(--soft)]">
           Podés elegir un apodo como invitado en segundos o iniciar sesión con tu cuenta.
         </p>
-        <Link href="/acceder" className="btn-gold inline-flex text-sm">
+        <Link href="/acceder" className="btn-gold inline-flex">
           Ir a Entrar
         </Link>
       </div>
@@ -122,8 +122,8 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <button type="button" onClick={handleSignOut} className="btn-ghost py-2 text-xs sm:text-sm">
-          <LogOut className="h-4 w-4 text-[var(--coral)]" aria-hidden="true" />
+        <button type="button" onClick={handleSignOut} className="btn-ghost">
+          <LogOut className="h-4 w-4 text-[var(--danger-text)]" aria-hidden="true" />
           {kind === 'account' ? 'Cerrar sesión' : 'Salir de invitado'}
         </button>
       </div>
@@ -233,7 +233,7 @@ export default function ProfilePage() {
 
         <div className="space-y-3 rounded-2xl border-2 border-[var(--line)] bg-[var(--dim)]/50 p-4">
           <p className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--ink)]">
-            <ShieldCheck className="h-4 w-4 text-[var(--mint2)] dark:text-[var(--mint)]" aria-hidden="true" />
+            <ShieldCheck className="h-4 w-4 text-[var(--mint-text)]" aria-hidden="true" />
             Privacidad por defecto
           </p>
 
@@ -273,7 +273,7 @@ export default function ProfilePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={saving} className="btn-gold text-sm disabled:opacity-50">
+          <button type="submit" disabled={saving} className="btn-gold disabled:opacity-50">
             {saving ? 'Guardando…' : 'Guardar cambios'}
           </button>
           {kind === 'guest' && (
@@ -289,7 +289,7 @@ export default function ProfilePage() {
             className={`rounded-2xl p-3 text-xs font-bold leading-relaxed ${
               notice.kind === 'ok'
                 ? 'bg-[var(--mint)] text-[#1a1442]'
-                : 'border-2 border-[var(--coral)] bg-[var(--dim)] text-[var(--coral)]'
+                : 'border-2 border-[var(--coral)] bg-[var(--dim)] text-[var(--danger-text)]'
             }`}
           >
             {notice.text}

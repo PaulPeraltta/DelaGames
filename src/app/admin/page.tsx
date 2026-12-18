@@ -33,7 +33,7 @@ export default async function AdminPage() {
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
               authorized
                 ? 'bg-[var(--mint)] text-[#1a1442]'
-                : 'bg-[var(--gold)]/20 text-[var(--gold2)] dark:text-[var(--gold)]'
+                : 'bg-[var(--gold)]/20 text-[var(--gold-text)]'
             }`}
           >
             {authorized ? (
@@ -56,11 +56,11 @@ export default async function AdminPage() {
               {authorized
                 ? 'Las herramientas editoriales completas se habilitan en Fase 05 (Admin Center).'
                 : !session.supabaseReady
-                  ? 'Cuando conectes tu proyecto siguiendo docs/SUPABASE_SETUP.md (`.env.local` + migración `0001_foundation.sql`), podrás autenticarte y asignar tu rol de superadministrador.'
+                  ? 'Cuando conectes tu proyecto siguiendo docs/tecnica/SUPABASE_SETUP.md (`.env.local` + migración `0001_foundation.sql`), podrás autenticarte y asignar tu rol de superadministrador.'
                   : 'Iniciá sesión con una cuenta que tenga rol autorizado en `public.user_roles`.'}
             </p>
             {session.supabaseReady && !session.authenticated && (
-              <Link href="/acceder" className="btn-gold mt-2 inline-flex py-2 text-xs">
+              <Link href="/acceder" className="btn-gold mt-2 inline-flex">
                 Ir a iniciar sesión
               </Link>
             )}

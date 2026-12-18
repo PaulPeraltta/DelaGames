@@ -21,8 +21,8 @@ export default function CategoriesPage() {
           </p>
         </div>
 
-        <Link href="/juegos" className="btn-ghost shrink-0 py-2.5 text-sm">
-          <LayoutGrid className="h-4 w-4 text-[var(--gold2)] dark:text-[var(--gold)]" aria-hidden="true" />
+        <Link href="/juegos" className="btn-ghost shrink-0">
+          <LayoutGrid className="h-4 w-4 text-[var(--gold-text)]" aria-hidden="true" />
           Ver todos los juegos
         </Link>
       </div>
@@ -41,7 +41,7 @@ export default function CategoriesPage() {
               >
                 {cat.emoji}
               </span>
-              <span className="rounded-full bg-[#1a1442]/65 px-2 py-0.5 text-[10px] font-bold text-[#8ff0d6] sm:px-3 sm:py-1 sm:text-xs">
+              <span className="rounded-full bg-[#1a1442]/65 px-2 py-0.5 text-xs font-bold text-[#8ff0d6] sm:px-3 sm:py-1">
                 {cat.count === 0
                   ? 'Pronto'
                   : cat.count === 1
